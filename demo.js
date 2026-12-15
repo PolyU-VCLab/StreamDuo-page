@@ -1,6 +1,8 @@
+// Clues use zero-based replay indices and the appendix crops in 1008 × 560 source pixels.
 const cases = [
   {
     label: "Hat rack",
+    clue: { frame: 10, box: [620, 15, 820, 555] },
     description: "Changing the caption from a hat rack to a shelf changes the answer from C to B.",
     source: "OVO-Bench · Backward Tracing",
     question: "Where can the person put their hat?",
@@ -11,6 +13,7 @@ const cases = [
   },
   {
     label: "Taking out trash",
+    clue: { frame: 15, box: [410, 185, 610, 505] },
     description: "Reversing the action in the caption makes the reader confuse removing a bag with putting one into the bin.",
     source: "OVO-Bench · Real-Time Visual Perception",
     question: "What is the woman doing with the trash bag?",
@@ -21,6 +24,7 @@ const cases = [
   },
   {
     label: "Opening word",
+    clue: { frame: 0, box: [425, 220, 580, 335] },
     description: "The reader recalls “in” after the word disappears. Substituting “farm” in the caption changes its answer.",
     source: "StreamingBench · Real-Time Visual Understanding",
     question: "Which word first appeared on screen?",
@@ -31,6 +35,7 @@ const cases = [
   },
   {
     label: "Shirt color",
+    clue: { frame: 0, box: [395, 185, 705, 510] },
     description: "Changing “dark t-shirt” to “white t-shirt” in the first caption shifts the reader’s answer from dark navy blue to white.",
     source: "StreamingBench · Real-Time Visual Understanding",
     question: "What color is the shirt of the man seen at the start?",
@@ -88,9 +93,52 @@ const samples = [
   ["word",[0,1.05,2.1,3.15,4.217,5.267,6.317,7.367,8.417,9.467,10.533,11.583,12.633,13.683,14.733,15.783,16.85,17.9,18.95,20]],
   ["shirt",[0,3.128,6.256,9.343,12.471,15.599,18.727,21.855,24.983,28.07,31.198,34.326,37.454,40.582,43.669,46.797,47.839,48.882,49.925,50.968]]
 ];
+const casePlayer = byId("case-player");
+const caseVideo = casePlayer.querySelector("video");
+const clueButton = byId("case-clue");
+const clueBox = document.createElement("span");
+clueBox.className = "clue-box";
+clueBox.hidden = true;
+clueBox.setAttribute("role", "img");
+casePlayer.querySelector(".monitor").append(clueBox);
+
+let clueRequested = false;
+function updateClue() {
+  const { frame } = cases[activeCase].clue;
+  clueBox.hidden = !clueRequested || caseVideo.seeking || caseVideo.readyState < 2 ||
+    Math.floor(caseVideo.currentTime) !== frame;
+}
+
+function clearClue() {
+  clueRequested = false;
+  clueBox.hidden = true;
+  const { frame } = cases[activeCase].clue;
+  const seconds = Number(samples[activeCase][1][frame].toFixed(2));
+  clueButton.textContent = "Show the clue at " + seconds + " s ↻";
+}
+
+clueButton.onclick = () => {
+  if (clueRequested) return clearClue();
+  const { frame, box } = cases[activeCase].clue;
+  const [left, top, right, bottom] = box;
+  examplePlayer.seek(frame);
+  clueBox.style.inset = [top / 560, 1 - right / 1008, 1 - bottom / 560, left / 1008]
+    .map(fraction => fraction * 100 + "%").join(" ");
+  clueBox.setAttribute("aria-label", cases[activeCase].captions[0]);
+  clueRequested = true;
+  updateClue();
+  clueButton.textContent = "Hide highlight";
+  casePlayer.scrollIntoView({block: "nearest"});
+};
+caseVideo.addEventListener("loadeddata", updateClue);
+caseVideo.addEventListener("seeked", updateClue);
+caseVideo.addEventListener("play", () => { if (!caseVideo.paused) clearClue(); });
+casePlayer.querySelector(".transport > input").addEventListener("input", clearClue);
+
 function showCase(index) {
-  examplePlayer.load(...samples[index]);
   activeCase = index;
+  clearClue();
+  examplePlayer.load(...samples[index]);
   const asset = ["case_ovo_backward", "case_ovo_realtime", "case_streamingbench", "case_streamingbench_color"][index];
   byId("case-link").href = byId("case-art").src = "assets/" + asset + ".png";
   byId("case-art").alt = cases[index].question;

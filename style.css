@@ -474,6 +474,12 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 }
 
 .replay-links button {display:block;margin-top:.45rem;font-size:.79rem;padding:.3rem 0;border:none;background:none;color:var(--maroon)}
+.case-links {align-items:baseline;color:var(--muted);font-size:.79rem}
+.case-links button {min-height:2.25rem;font-weight:600}
+@media(max-width:23rem) {
+  .case-links {flex-direction:column}
+}
+.clue-box {position:absolute;pointer-events:none;border:2px solid #ffce58;border-radius:.25rem;box-shadow:0 0 0 1px #422a1480,0 0 0 100vmax #120d1833}
 .replay-links button:hover {text-decoration:underline;text-underline-offset:.2rem}
 #movie-player .monitor video {object-fit:contain}
 @media(max-width:36rem){#stories button {flex:1 1 100%}}
