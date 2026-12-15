@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StreamDuo uses caption memory to recall past events while keeping visual attention on the latest four frames.">
+  <meta property="og:title" content="StreamDuo · Harmonizing Past and Present">
+  <meta property="og:description" content="Caption memory preserves past events. The latest four frames keep fine visual details in view.">
+  <meta property="og:type" content="website">
+  <title>StreamDuo · Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation</title>
+  <link rel="icon" href="assets/vclab-logo.jpg">
+  <link rel="canonical" href="https://polyu-vclab.github.io/StreamDuo-page/">
+  <meta property="og:url" content="https://polyu-vclab.github.io/StreamDuo-page/">
+  <meta property="og:image" content="https://polyu-vclab.github.io/StreamDuo-page/assets/Fig2-ab.png">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=resources11">
+  <script defer src="results.js"></script>
+  <script defer src="player.js?v=sound9"></script>
+  <script defer src="demo.js?v=paper7"></script>
+  <script defer src="trace.js?v=arial6"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="assets/polyu-logo.png" alt="PolyU"><span>Stream<b>Duo</b></span></a>
+      <nav aria-label="Sections">
+        <a href="#motivation">Motivation</a>
+        <a href="#method">Method</a>
+        <a href="#demo">Demo</a>
+        <a href="#data">Data</a>
+        <a href="#results">Results</a>
+        <a href="#case-studies">Cases</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="hero">
+      <!-- Innovation Tower photograph from PolyU-VCLab / WorldGround3D-page, static/images/polyu-innovation-tower.jpg -->
+      <img class="tower" src="assets/tower.jpg" alt="" fetchpriority="high">
+      <div class="wrap stage">
+        <div class="intro">
+          <p class="eyebrow">Streaming video understanding</p>
+          <h1><span class="project-name">Stream<span>Duo</span></span>
+            <span class="paper-title">Harmonizing <em>Past and Present</em></span>
+          </h1>
+          <p class="subtitle">StreamDuo pairs compact <strong>caption memory</strong> for past events with <strong>raw recent frames</strong> for fine-grained perception. Duo Supervision distills these complementary views into a single reader through on-policy self-distillation.</p>
+          <div class="actions" id="resources" role="group" aria-label="Project resources">
+            <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Demo</a>
+            <a href="https://github.com/PolyU-VCLab/StreamDuo" aria-describedby="access"><img src="assets/github.svg" alt="">Code</a>
+            <a href="https://huggingface.co/VCLab-PolyU/StreamDuo-4B" aria-describedby="access"><img src="assets/huggingface.svg" alt="">4B Model</a>
+            <a href="https://huggingface.co/VCLab-PolyU/StreamDuo-8B" aria-describedby="access"><img src="assets/huggingface.svg" alt="">8B Model</a>
+            <a href="https://huggingface.co/datasets/VCLab-PolyU/StreamDuo-56K" aria-describedby="access"><img src="assets/huggingface.svg" alt="">56K Data</a>
+          </div>
+          <p class="availability" id="access">Code, models and data require an authorized account.</p>
+        </div>
+        <div class="comparison">
+          <div class="score-heading">
+            <h2>StreamDuo results</h2>
+            <div class="sizes" role="group" aria-label="Reader size" hidden>
+              <button type="button" aria-pressed="false">4B</button>
+              <button type="button" aria-pressed="true">8B</button>
+            </div>
+          </div>
+          <div class="scores" aria-live="polite" aria-atomic="true">
+            <a href="#results" data-bench="0">
+              <span>OVO-Bench</span><strong>74.51%</strong>
+              <span>StreamDuo-8B</span>
+            </a>
+            <a href="#results" data-bench="1">
+              <span>StreamingBench</span><strong>83.31%</strong>
+              <span>StreamDuo-8B</span>
+            </a>
+          </div>
+          <p class="comparison-note" hidden>Gains over our four-frame SimpleStream reproduction at the same Qwen3-VL model size.</p>
+        </div>
+      </div>
+    </div>
+    <div class="researchers">
+      <div class="wrap byline">
+        <div>
+          <ul class="authors" aria-label="Authors">
+            <li>Junwei Chen<sup>1,2†</sup></li>
+            <li>Jinrui Zhang<sup>1,2†</sup></li>
+            <li>Zhiyuan Qi<sup>1,2</sup></li>
+            <li>Lei Zhang<sup>1,2★</sup></li>
+          </ul>
+          <p class="affiliations">
+            <span><sup>1</sup> The Hong Kong Polytechnic University</span>
+            <span><sup>2</sup> OPPO Research Institute</span>
+          </p>
+          <p class="author-note">† Equal contribution · ★ Corresponding author</p>
+        </div>
+        <div class="logos">
+          <img src="assets/polyu-logo.png" alt="The Hong Kong Polytechnic University">
+          <img src="assets/vclab-logo.jpg" alt="PolyU Visual Computing Lab">
+        </div>
+      </div>
+    </div>
+    <section id="motivation">
+      <p class="eyebrow">Motivation</p>
+      <h2>The trade-off between past and present</h2>
+      <p class="lead">A streaming model must answer questions about an unbounded video stream with a fixed memory budget. SimpleStream showed that a few recent frames can outperform more elaborate memory systems. Extending the visual history improves long-term recall but can degrade real-time perception.</p>
+      <p class="hypothesis"><em>How can a streaming model effectively integrate historical context with recent frames so that past and present complement rather than interfere with each other?</em></p>
+      <figure>
+        <a class="enlarge" aria-haspopup="dialog" href="assets/Fig1.png"><img src="assets/Fig1.png" loading="lazy" width="1840" height="347" alt="Layer-wise logit margins, probe gains and attention on OVO-Bench"></a>
+        <figcaption><b>Analysis of historical memory representations.</b> We keep the four recent frames fixed and vary how Qwen3-VL-8B receives the past on OVO-Bench. We compare recent frames alone with uniform, CLIP-selected and object-masked visual histories and with caption memory.</figcaption>
+      </figure>
+      <div class="findings">
+        <article><h3>Logit margins</h3><p>We measure the gap between the correct option and its strongest distractor. All three visual histories widen this gap for backward tracing but narrow it for current perception. Caption memory improves both.</p></article>
+        <article><h3>Linear probes</h3><p>On held-out videos, linear probes improve more over the model’s own backward-tracing predictions with uniform or CLIP-selected frames than with captions. Visual history contains answer signals that the model underuses.</p></article>
+        <article><h3>Attention to recent frames</h3><p>For current perception, caption memory preserves more attention on recent visual patches than visual history does. Lower normalized entropy also shows that attention is more concentrated within those patches.</p></article>
+      </div>
+    </section>
+
+    <section id="method">
+      <p class="eyebrow">Method</p>
+      <h2>Harmonizing past and present</h2>
+      <p class="lead">Historical captions preserve past events while keeping attention focused on recent frames. Yet the probe results show that models still struggle to extract historical evidence from raw video. StreamDuo uses the two complementary inputs both for answering questions and for teaching a single reader to use that evidence.</p>
+      <figure>
+        <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
+        <figcaption><b>Overview of StreamDuo.</b> Independent clip captions form the historical memory for online answering. During training, the History and Realtime views of a frozen teacher guide a student that sees raw historical and recent frames together.</figcaption>
+      </figure>
+      <div class="method-grid">
+        <article>
+          <h3>Caption memory at inference</h3>
+          <p>A frozen model captions each historical clip independently, without seeing the question or earlier captions. This keeps errors in one caption from propagating to the next and lets the reader reuse the captions across questions. At query time, the reader combines them with the four latest frames.</p>
+        </article>
+        <article>
+          <h3>Duo Supervision during training</h3>
+          <p>The History teacher reads captions alone to recall earlier events. The Realtime teacher sees only recent frames to focus on current details. Evidence-based routing selects one or both views for each question. The student learns to match their answer distributions through on-policy self-distillation.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="demo">
+      <p class="eyebrow">Interactive demo</p>
+      <h2>What changes when the reader remembers?</h2>
+      <div id="stories" class="button-group" role="group" aria-label="Choose a demo" hidden></div>
+      <div id="story">
+        <p id="opening" class="lead"></p>
+        <div class="cinema">
+          <div>
+            <div id="movie-player"></div>
+            <div class="film-credit"><span><a id="movie-source" target="_blank" rel="noopener"></a><span id="audio-source" hidden> · <a href="https://www.movienco.co.uk/trailers/extended-trailer-the-secret-life-of-walter-mitty/" target="_blank" rel="noopener">Audio ↗</a></span></span><span id="movie-format"></span></div>
+            <div class="clue-line"><button id="watch-clue" type="button"></button><span>Audio is for playback only.</span></div>
+          </div>
+          <div class="notebook">
+            <div class="book-head"><h3>Caption memory</h3><span id="written"></span></div>
+            <div id="clips"></div>
+            <button id="present" type="button"></button>
+          </div>
+        </div>
+        <div id="ask">
+          <div><span class="eyebrow" id="query-time"></span><h3 id="query"></h3></div>
+          <button id="reveal" type="button">Compare answers →</button>
+        </div>
+        <div id="answers" hidden aria-live="polite">
+          <div class="comparison-qa">
+            <div><h3>Recent frames only</h3><p id="without"></p></div>
+            <div><h3>Caption memory + recent frames</h3><p id="with"></p></div>
+          </div>
+          <p class="note" id="playback-note"></p>
+          <details id="raw-memory" hidden><summary>Inspect the four original model captions</summary><ol></ol></details>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to play the recorded examples.</noscript>
+    </section>
+
+    <section id="data">
+      <p class="eyebrow">Training data</p>
+      <h2>StreamDuo 56K</h2>
+      <p class="lead">We apply evidence-based routing to public video question-answering datasets and retain 56,081 verified examples. The distribution below shows how often each teacher view provides supervision across question types.</p>
+      <figure class="data-figure">
+        <div class="data-panels">
+          <div>
+            <h3>Dataset composition</h3>
+            <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-c.png"><img src="assets/Fig2-c.png" width="719" height="590" loading="lazy" alt="Question counts by teacher assignment and question type"></a>
+          </div>
+          <div>
+            <h3>Evidence-based routing</h3>
+            <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-d.png"><img src="assets/Fig2-d.png" width="719" height="455" loading="lazy" alt="Three answer checks determine which teacher provides supervision"></a>
+          </div>
+        </div>
+        <figcaption><b>Evidence-based routing.</b> We check the verifier’s answers against the reference using captions alone, recent frames alone and both together, in that order. A 1 marks a correct answer. We keep examples where the combined input and at least one individual view succeed. The successful individual views determine which teachers supervise the student.</figcaption>
+      </figure>
+      <dl class="route-grid">
+        <div class="history"><dt>History</dt><dd><strong>9,813</strong><code>101</code></dd></div>
+        <div class="realtime"><dt>Realtime</dt><dd><strong>28,244</strong><code>011</code></dd></div>
+        <div class="both"><dt>Both</dt><dd><strong>18,024</strong><code>111</code></dd></div>
+      </dl>
+    </section>
+
+    <section id="results">
+      <p class="eyebrow">Experiments · Tables 1–6</p>
+      <h2>Results and ablations</h2>
+      <div class="bench-bar">
+        <div id="benchmarks" class="button-group" role="group" aria-label="Choose a results table"></div>
+
+      </div>
+      <div aria-live="polite" class="finding"><b id="table-number"></b><h3 id="finding"></h3><p id="metric"></p></div>
+      <noscript><p class="note">Enable JavaScript to compare the six results tables.</p></noscript>
+      <div class="view-controls" hidden>
+        <div role="group" aria-label="Results display">
+          <button id="table-mode" type="button" aria-pressed="true">Table</button>
+          <button id="chart-mode" type="button" aria-pressed="false">Chart</button>
+        </div>
+        <label id="metric-choice" hidden>Compare by <select id="metric-column"></select></label>
+      </div>
+      <div id="bars" hidden></div>
+      <p class="swipe">Scroll horizontally for all task scores.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Full benchmark comparison">
+        <table id="scores"><thead></thead><tbody></tbody></table>
+      </div>
+      <p id="rank-note" class="note">Accuracy is in percent. <b>Bold</b> and <u>underlined</u> scores follow the paper’s highlights. A dash indicates an unreported value.</p>
+      <details><summary>Task abbreviations</summary><dl id="tasks"></dl></details>
+    </section>
+
+    <section id="case-studies">
+      <p class="eyebrow">Case studies</p>
+      <h2>How caption memory guides answer selection</h2>
+      <article id="trace" hidden aria-labelledby="trace-title">
+        <h3 id="trace-title">Where can I keep a new ironed shirt?</h3>
+        <p class="lead">The closet appears in the history but is absent from the recent window. Both visual and caption memory recover D. Caption memory gives D a larger final margin. Replacing the closet with a dresser in both captions changes the prediction to B while the visual inputs stay fixed.</p>
+        <div class="playback">
+          <div>
+            <div id="trace-player"></div>
+            <div id="filmstrip" role="group" aria-label="Browse representative frames"></div>
+            <div class="timeline"><span>History · 0–23 s</span><span>Recent · 24–27 s</span></div>
+            <p class="explain">Play or drag through 12 sampled frames. The timestamps refer to the original video. Changing the memory input keeps the question and four recent frames fixed.</p>
+          </div>
+          <div class="trace-right">
+            <div id="trace-choices" role="group" aria-label="Memory condition"></div>
+            <div class="readout" aria-live="polite">
+              <p>Final answer <b id="verdict"></b></p>
+              <strong id="prediction"></strong>
+              <p id="reason"></p>
+            </div>
+            <div class="trace-meta"><label for="layer">Decoder layer <b id="layer-id"></b></label><span>Margin for D <strong id="logit"></strong></span></div>
+            <svg id="trace-plot" viewBox="0 0 480 207" role="img" aria-label="Logit margin for the correct answer D across decoder layers 24 to 36"></svg>
+            <input id="layer" type="range" min="24" max="36" value="36">
+          </div>
+        </div>
+        <p class="trace-note">Drag the decoder slider to inspect each layer. A positive margin means D scores higher than every other option at that layer.</p>
+      </article>
+      <h3 class="more-cases">Caption edits across two benchmarks</h3>
+      <p class="lead">We hold the 4B reader and recent frames fixed and edit one historical fact in each example. The four edits change an object, an action, a word and a color.</p>
+      <div id="cases" class="button-group" role="group" aria-label="Choose a case"></div>
+      <noscript><p class="note">Enable JavaScript to switch cases and inspect the recorded predictions.</p></noscript>
+      <div class="case-layout">
+        <div><div id="case-player"></div><p class="explain">Replay 16 historical samples and four recent frames. Each timestamp marks the source frame shown.</p></div>
+      <div class="case-card" aria-live="polite">
+        <div>
+          <p id="case-source" class="case-source"></p>
+          <h3 id="case-question"></h3>
+          <div id="conditions" class="button-group" role="group" aria-label="Choose a memory condition"></div>
+          <p id="case-evidence"></p>
+        </div>
+        <div class="case-answer">
+          <p class="eyebrow">Recorded prediction</p>
+          <strong id="case-answer"></strong>
+          <p id="case-margin"></p>
+          <div class="margin-scale" aria-hidden="true"><span id="margin-bar"></span></div>
+          <div class="scale-labels" aria-hidden="true"><span>−20</span><span>0</span><span>+20</span></div>
+        </div>
+      </div>
+      </div>
+      <figure>
+        <a class="enlarge" aria-haspopup="dialog" id="case-link" href="assets/case_ovo_backward.png"><img id="case-art" loading="lazy" src="assets/case_ovo_backward.png" width="1840" height="920" alt="Hat rack"></a>
+        <figcaption><b id="case-title">Hat rack.</b> <span id="case-description">Changing the caption from a hat rack to a shelf changes the answer from C to B.</span></figcaption>
+      </figure>
+      <p class="note">The logit margin is the correct option’s score minus its strongest competitor’s at the final layer. These four examples show that the reader relies on caption content before distillation. They do not measure how often predictions reverse or the effect of training.</p>
+    </section>
+
+  </main>
+  <dialog id="viewer" aria-label="Enlarged paper figure">
+    <form method="dialog"><button aria-label="Close figure">Close ×</button></form>
+    <div><img alt=""></div>
+  </dialog>
+  <footer>
+    <div class="wrap footer-inner">
+      <p>StreamDuo · The Hong Kong Polytechnic University · OPPO Research Institute</p>
+      <p>Benchmarks <a href="https://github.com/JoeLeelyf/OVO-Bench">OVO-Bench</a> and <a href="https://streamingbench.github.io/">StreamingBench</a></p>
+    </div>
+  </footer>
+</body>
+</html>
