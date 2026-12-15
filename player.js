@@ -119,9 +119,9 @@ function makePlayer(root, label, stampId) {
     buffering.hidden = true;
     const url = "assets/" + name + ".webm";
     if (name === "finals" || name === "pilot") video.poster = "assets/replay/" + name + "-0.jpg";
-    // Finals audio mix: CCTV Sports game footage with a commentary excerpt from
+    // Finals audio mix: CCTV Sports game footage with isolated commentary from
     // https://bbs.hupu.com/642198597.html. The recorded visual inputs are unchanged.
-    const revision = name === "finals" ? "stream12" : "stream10";
+    const revision = name === "finals" ? "stream13" : "stream10";
     video.src = times ? url : url + "?v=" + revision;
     draw(initial);
     toggleIcon();
