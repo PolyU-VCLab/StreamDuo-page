@@ -105,7 +105,7 @@
       [14.6+43.36*(i%4),58.45+37.7*Math.floor(i/4),40.3] :
       [429.85+58.96*(i%2),58.48+34.17*Math.floor((i-8)/2),55.9];
     const frame = svg("svg",{viewBox:[x,y,w,w*9/16].join(" "),"aria-hidden":"true"});
-    frame.append(svg("image",{href:"assets/trace.jpg",width:566.929,height:266.457,preserveAspectRatio:"none"}));
+    frame.append(svg("image",{width:566.929,height:266.457,preserveAspectRatio:"none"}));
     return frame;
   }
   const frames = get("filmstrip");
@@ -116,6 +116,9 @@
     b.append(photo(i));
     b.addEventListener("click",()=>trace.seek(i));
     frames.append(b);
+  });
+  whenNear(frames, () => {
+    frames.querySelectorAll("image").forEach(image => image.setAttribute("href","assets/trace.jpg"));
   });
   trace.load("closet", times, i => {
     [...frames.children].forEach((b,j) => b.setAttribute("aria-pressed", String(i===j)));

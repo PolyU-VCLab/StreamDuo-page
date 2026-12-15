@@ -1,9 +1,21 @@
+// Let the selected demo start before loading the media below the results.
+function whenNear(element, load) {
+  if (!("IntersectionObserver" in window)) return load();
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    load();
+  }, {rootMargin: "600px 0px"});
+  observer.observe(element);
+}
+
 // The film uses excerpt time. Case studies show one observation per second
 // of playback and display the original (nonuniform) source timestamps.
 function makePlayer(root, label, stampId) {
   const clock = t => [Math.floor(t / 60), Math.floor(t % 60)].map(n => String(n).padStart(2, "0")).join(":");
   root.innerHTML = `<div class="monitor">
-    <video playsinline preload="metadata"></video><span class="stamp"></span>
+    <video playsinline preload="none"></video>
+    <span class="buffering" role="status" hidden>Loading…</span><span class="stamp"></span>
     <span class="unsupported" hidden>Video playback unavailable. Try a browser with WebM support.</span>
   </div>
   <div class="transport">
@@ -22,6 +34,9 @@ function makePlayer(root, label, stampId) {
     </div>
   </div>`;
   const video = root.querySelector("video");
+  const buffering = root.querySelector(".buffering");
+  if (root.id === "movie-player") video.preload = "auto";
+  else whenNear(root, () => { video.preload = "auto"; });
   const button = root.querySelector(".toggle");
   const range = root.querySelector("input");
   const stamp = root.querySelector(".stamp");
@@ -84,6 +99,7 @@ function makePlayer(root, label, stampId) {
   }
   function seek(t) {
     video.pause();
+    video.preload = "auto";
     pending = t;
     applyPendingSeek();
     draw(t);
@@ -100,15 +116,20 @@ function makePlayer(root, label, stampId) {
     range.max = end;
     range.step = times ? 1 : .01;
     warning.hidden = true;
+    buffering.hidden = true;
     const url = "assets/" + name + ".webm";
     if (name === "finals" || name === "pilot") video.poster = "assets/replay/" + name + "-0.jpg";
-    video.src = url.startsWith("blob:") || times ? url : url+"?v=sound9";
+    video.src = times ? url : url+"?v=stream10";
     draw(initial);
     toggleIcon();
   }
   // A clip switch can leave the new timeline unseekable until more data arrives.
   for (const event of ["loadedmetadata", "progress", "loadeddata", "canplay", "canplaythrough"]) {
     video.addEventListener(event, applyPendingSeek);
+  }
+  video.addEventListener("waiting", () => { buffering.hidden = video.paused; });
+  for (const event of ["playing", "pause", "ended", "error"]) {
+    video.addEventListener(event, () => { buffering.hidden = true; });
   }
   video.addEventListener("error", () => {warning.hidden = false;});
   video.addEventListener("timeupdate", () => {
@@ -117,13 +138,22 @@ function makePlayer(root, label, stampId) {
   });
   video.addEventListener("ended", () => {draw(end);toggleIcon();});
   video.addEventListener("play", () => {
-    video.removeAttribute("poster");
+    if (video.paused) return;
     document.querySelectorAll("video").forEach(v => { if(v!==video) v.pause(); });
     toggleIcon();
   });
+  video.addEventListener("playing", () => {
+    if (!video.paused) video.removeAttribute("poster");
+  });
   video.addEventListener("pause",toggleIcon);
   function play() {
-    video.play().catch(e => { if (e.name !== "AbortError") warning.hidden=false; });
+    warning.hidden = true;
+    if (video.error) video.load();
+    video.play().catch(e => {
+      if (e.name === "AbortError") return;
+      buffering.hidden = true;
+      warning.hidden = false;
+    });
   }
   function toggle() {
     if (!video.paused) return video.pause();

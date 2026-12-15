@@ -14,11 +14,11 @@
   <meta property="og:image" content="https://polyu-vclab.github.io/StreamDuo-page/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=resources16">
+  <link rel="stylesheet" href="style.css?v=resources17">
   <script defer src="results.js"></script>
-  <script defer src="player.js?v=replay14"></script>
+  <script defer src="player.js?v=replay15"></script>
   <script defer src="demo.js?v=paper10"></script>
-  <script defer src="trace.js?v=trace7"></script>
+  <script defer src="trace.js?v=trace8"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -123,7 +123,7 @@
       <h2>Harmonizing past and present</h2>
       <p class="lead">The attention analysis suggests using captions for history so the reader can focus on recent visual details. The probes show that the model underuses evidence in raw historical frames. StreamDuo addresses both findings through complementary on-policy self-distillation.</p>
       <figure>
-        <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
+        <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" loading="lazy" fetchpriority="low" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
         <figcaption><b>Overview of StreamDuo.</b> Independent clip captions form the historical memory for online answering. During training, the History and Realtime views of a frozen teacher guide a student that sees raw historical and recent frames together.</figcaption>
       </figure>
       <div class="method-grid">

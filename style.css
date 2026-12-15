@@ -422,7 +422,8 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 #stories {margin-top:1.3rem}
 .cinema,.case-layout {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1rem,2.4vw,2rem);align-items:start}
 .monitor video {display:block;width:100%;aspect-ratio:16/9;background:#211e20;cursor:pointer}
-.unsupported {position:absolute;inset:0;padding:2rem;color:white;background:#291826}
+.buffering {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.45rem .9rem;border-radius:2rem;color:white;background:#241020ce;font-size:.88rem;pointer-events:none}
+.unsupported {pointer-events:none;position:absolute;inset:0;padding:2rem;color:white;background:#291826}
 .transport,.book-head,#ask {display:flex;align-items:center;gap:1rem;justify-content:space-between}
 .transport {margin-top:.75rem;font:600 .82rem/1.2 var(--sans);font-variant-numeric:tabular-nums}
 .transport input {margin:0;flex:1;min-width:0;height:36px;accent-color:var(--maroon);cursor:pointer;touch-action:pan-y}
@@ -532,7 +533,7 @@ nav a[aria-current] {color:var(--gold);text-decoration:underline;text-underline-
 #moments button[aria-pressed=true] {box-shadow:0 0 0 2px white,0 0 0 4px var(--history)}
 #moments button:last-child[aria-pressed=true] {box-shadow:0 0 0 2px white,0 0 0 4px var(--realtime)}
 #moments button:is(:hover,[aria-pressed=true]) img {opacity:1}
-#movie-player .monitor:has(video[poster])::after {content:"";pointer-events:none;position:absolute;inset:0;margin:auto;width:3.75rem;height:3.75rem;border:1px solid #fff9;border-radius:50%;background:#24102099 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M6 3L21 12 6 21Z'/%3E%3C/svg%3E") center / 50% no-repeat}
+#movie-player .monitor:has(video[poster]):not(:has(.buffering:not([hidden]),.unsupported:not([hidden])))::after {content:"";pointer-events:none;position:absolute;inset:0;margin:auto;width:3.75rem;height:3.75rem;border:1px solid #fff9;border-radius:50%;background:#24102099 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M6 3L21 12 6 21Z'/%3E%3C/svg%3E") center / 50% no-repeat}
 #demo mark {background:#ffe1a7;color:var(--ink);border-radius:.18rem;font-weight:650}
 @media(prefers-reduced-motion:no-preference) {
   #moments img {transition:opacity .18s, transform .22s}
