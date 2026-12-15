@@ -108,32 +108,32 @@ showCase(0);
 
 const tables = [
   {
-    name: "OVO-Bench", finding: "StreamDuo improves historical recall while maintaining real-time perception.",
-    note: "At 8B, caption memory improves Backward Tracing by 6.73 points over SimpleStream. Duo Supervision adds another 5.70 points. The overall score of 74.51% weights Backward Tracing and Real-Time Visual Perception equally.",
+    name: "OVO-Bench", finding: "Main results on OVO-Bench.",
+    note: "At 8B, adding caption memory to four recent frames improves Backward Tracing accuracy by 6.73 percentage points over SimpleStream. Duo Supervision adds another 5.70 points. Avg. gives equal weight to Real-Time Visual Perception and Backward Tracing.",
     columns: ["OCR", "ACR", "ATR", "STU", "FPD", "OJR", "Avg.", "EPM", "ASI", "HLD", "Avg."],
     tasks: ["Optical Character Recognition", "Action Recognition", "Attribute Recognition", "Spatial Understanding", "Future Prediction", "Object Recognition", "Real-Time average", "Episodic Memory", "Action Sequence Identification", "Hallucination Detection", "Backward average"],
     groups: [["Real-Time Visual Perception", 7], ["Backward Tracing", 4]],
     total: "Avg."
   },
   {
-    name: "StreamingBench", finding: "StreamDuo reaches 82.67% at 4B and 83.31% at 8B.",
-    note: "On the Real-Time Visual Understanding split, these scores exceed SimpleStream by 2.33 and 2.85 points, respectively. At 8B, spatial understanding improves by 6.09 points and event understanding by 3.12.",
+    name: "StreamingBench", finding: "Detailed results on StreamingBench.",
+    note: "On the Real-Time Visual Understanding subset, StreamDuo achieves 82.67% accuracy at 4B and 83.31% at 8B, exceeding SimpleStream by 2.33 and 2.85 percentage points, respectively.",
     columns: ["OP", "CR", "CS", "ATP", "EU", "TR", "PR", "SU", "ACP", "CT"],
     tasks: ["Object Perception", "Causal Reasoning", "Clips Summarization", "Attribute Perception", "Event Understanding", "Text-Rich Understanding", "Prospective Reasoning", "Spatial Understanding", "Action Perception", "Counting"],
     groups: [["Real-Time Visual Understanding", 10]],
     total: "ALL"
   },
-  {name: "Input ablation", finding: "Caption memory gives the highest accuracy at both model sizes.",
-   note: "Duo Supervision improves all three input settings on OVO-Bench. With the distilled 8B reader, caption memory outperforms visual memory by 7.80 points. All inputs share the same four recent frames.",
+  {name: "Input ablation", finding: "Historical memory representation and Duo Supervision.",
+   note: "All three settings use the same four recent frames. With Duo Supervision, caption memory yields the highest OVO-Bench accuracy at both model sizes, outperforming visual memory by 7.80 percentage points at 8B.",
    headers: ["Inference input", "Training-free", "+ Duo Supervision", "Gain (pp)"]},
-  {name: "Efficiency", finding: "StreamDuo-8B answers in 0.68 seconds with precomputed captions.",
-   note: "With captions precomputed, StreamDuo adds 110 context tokens and 0.03 seconds of answer latency over four-frame SimpleStream. We average ten runs on one 360-second OVO-Bench sample. TTFT measures time to the first token.",
+  {name: "Efficiency", finding: "Answer-stage efficiency and latency on a 360-second OVO-Bench sample.",
+   note: "With captions precomputed, StreamDuo-8B averages 0.68 s per answer over ten runs, compared with 0.65 s for SimpleStream-8B using four frames. TTFT denotes time to first token.",
    headers: ["Method", "Context tokens", "TTFT (s)", "QA (s)"]},
-  {name: "Teacher ablation", finding: "Separate teachers outperform a joint teacher at 4B and 8B.",
-   note: "History-only supervision is stronger on Backward Tracing. Realtime-only supervision is stronger on current perception. At 8B, Duo Supervision beats a single teacher given both inputs by 2.25 points on OVO-Bench and 1.60 on StreamingBench.",
+  {name: "Teacher ablation", finding: "Teacher supervision.",
+   note: "At 8B, separate History and Realtime teachers improve accuracy over a single joint teacher by 2.25 percentage points on OVO-Bench and 1.60 points on StreamingBench.",
    headers: ["Teacher", "OVO-Bench", "StreamingBench"]},
-  {name: "Backbones", finding: "Duo Supervision improves all 11 tested backbones.",
-   note: "OVO-Bench accuracy (%). Gains range from 0.19 to 4.79 percentage points across Qwen and InternVL models.",
+  {name: "Backbones", finding: "Generalization across backbones.",
+   note: "Duo Supervision improves OVO-Bench accuracy across all 11 Qwen and InternVL backbones, with gains ranging from 0.19 to 4.79 percentage points.",
    headers: ["Backbone", "Training-free", "+ Duo Supervision", "Gain (pp)"]}
 ];
 
@@ -151,10 +151,9 @@ function showTable(index) {
   byId("rank-note").hidden = Boolean(config.headers);
   byId("tasks").parentElement.hidden = Boolean(config.headers);
   select("benchmarks", index);
-  const { name, note, columns, tasks, groups, total } = tables[index];
+  const { note, columns, tasks, groups, total } = config;
   write("metric", note);
   const table = byId("scores");
-  table.setAttribute("aria-label", name);
   table.tHead.replaceChildren();
   table.classList.toggle("compact", Boolean(config.headers));
   if (config.headers) {

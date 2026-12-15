@@ -216,7 +216,7 @@ dialog img {display:block;width:clamp(65rem,90vw,115rem)}
 #benchmarks button:is(:hover,[aria-pressed="true"]) {color:var(--maroon);border-color:currentColor}
 .finding {margin:1.3rem 0}
 .finding b {font-size:.8rem;text-transform:uppercase;color:var(--maroon);letter-spacing:.09em}
-.finding h3 {margin:.4rem 0;font:650 1.2rem/1.4 var(--sans)}
+.finding h3 {margin:.4rem 0;font:650 1.2rem/1.4 var(--sans);text-wrap:balance}
 #scores.compact {font-size:.94rem}
 #scores.compact :is(th,td) {padding:.72rem 1rem;text-align:right}
 #scores.compact th:first-child {text-align:left}
