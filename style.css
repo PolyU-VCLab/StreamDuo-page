@@ -478,8 +478,8 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   nav a[href="#bibtex"] {display:none}
 }
 
-#watch-clue {display:block;margin-top:.45rem;font-size:.79rem;padding:.3rem 0;border:none;background:none;color:var(--maroon)}
-#watch-clue:hover {text-decoration:underline;text-underline-offset:.2rem}
+.replay-links button {display:block;margin-top:.45rem;font-size:.79rem;padding:.3rem 0;border:none;background:none;color:var(--maroon)}
+.replay-links button:hover {text-decoration:underline;text-underline-offset:.2rem}
 #movie-player .monitor video {object-fit:contain}
 @media(max-width:36rem){#stories button {flex:1 1 100%}}
 
@@ -494,7 +494,7 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   #movie-player .transport {gap:.35rem;font-size:.74rem}
   #movie-player .transport output {white-space:nowrap}
   .sound input {width:2.65rem}
-  #watch-clue {font-size:.75rem}
+  .replay-links button {font-size:.75rem}
 }
 
 @media (max-width: 22rem) {
@@ -557,47 +557,6 @@ nav a[aria-current] {color:var(--gold);text-decoration:underline;text-underline-
   #tracks div span:first-child {grid-column:1/-1;font-weight:600}
 }
 
-/* Paired task profiles for the two main benchmarks. */
-#comparison {--a:var(--maroon);--b:#266888;padding-block:.5rem}
-.pair,.profile {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,4vw,3rem)}
-.pair label {font-size:.83rem;font-weight:700;color:var(--a)}
-.pair label+label {color:var(--b)}
-.pair label::before {content:"";display:inline-block;width:1.4rem;border-top:3px solid currentColor;vertical-align:middle;margin-right:.5rem}
-.pair label+label::before {border-top-style:dashed}
-.pair select {display:block;width:100%;padding:.62rem;margin-top:.3rem;border:1px solid var(--line);background:white;border-radius:.4rem;color:var(--ink);font:550 .92rem var(--sans)}
-.profile {align-items:center;margin-top:1.5rem}
-.profile figure {margin:0;text-align:center}
-#radar {display:block;width:min(100%,28rem);margin:auto}
-#radar text {font:600 12px Arial,sans-serif;fill:var(--ink)}
-#radar .ring,#radar line {fill:none;stroke:var(--line);stroke-width:.8}
-#radar .model-a {color:var(--a)}
-#radar .model-b {color:var(--b);stroke-dasharray:5 3}
-#radar :is(.model-a,.model-b) {stroke:currentColor;stroke-width:2;fill:currentColor;fill-opacity:.09}
-#radar circle:is(.model-a,.model-b) {fill-opacity:1;stroke:white;stroke-width:1;stroke-dasharray:none}
-#scale-note {font-size:.81rem;text-align:center;margin-top:.35rem}
-#deltas {border-collapse:collapse;font: .86rem/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
-#deltas :is(th,td) {text-align:right;padding:.42rem .5rem;border-bottom:1px solid var(--line)}
-#deltas th:first-child {text-align:left}
-#deltas thead th:nth-child(2) {color:var(--a)}
-#deltas thead th:nth-child(3) {color:var(--b)}
-#deltas .average {background:var(--cream);font-weight:700}
-#deltas tbody tr:hover {background:#f6eced}
-#deltas td:last-child {font-weight:700}
-@media(max-width:48rem) {
-  .profile {grid-template-columns:1fr}
-  .pair {gap:.6rem}
-  .pair label {min-width:0}
-  .pair select {font-size:.8rem;padding:.55rem .2rem}
-  #deltas :is(th,td) {font-size:.77rem;padding:.36rem .23rem}
-}
-@media(max-width:34rem) {
-  .pair {grid-template-columns:1fr}
-  .pair label {display:grid;grid-template-columns:1rem auto minmax(0,1fr);align-items:center;gap:.45rem}
-  .pair label::before {width:1rem}
-  .pair select {margin:0}
-  .view-controls button {padding:.42rem .8rem}
-}
-
 /* Compare the two interventions without changing the visual input. */
 .intervention {margin-top:1.35rem}
 .intervention h4 {font-size:.94rem;margin:0 0 .55rem}
@@ -620,7 +579,7 @@ nav a[aria-current] {color:var(--gold);text-decoration:underline;text-underline-
   html {scroll-behavior:smooth}
   nav a {transition:color .2s}
   .margin-scale span {transition:left .24s,width .24s}
-  #radar polygon:not(.ring),#comparison:not([hidden]),#answers:not([hidden]) {animation:arrive .24s ease-out}
+  #answers:not([hidden]) {animation:arrive .24s ease-out}
   #tracks i::before,#tracks i::after {transition:width .38s ease-out}
 }
 
@@ -632,6 +591,26 @@ nav a[aria-current] {color:var(--gold);text-decoration:underline;text-underline-
 #with button:is(:hover,:focus-visible) mark {background:var(--gold)}
 @media(prefers-reduced-motion:no-preference) {
   @supports (animation-timeline: view()) {
-    #demo h2,#results h2,#case-studies h2 {animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+    #demo h2,#case-studies h2 {animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
   }
+}
+
+.replay-links {display:flex;flex-wrap:wrap;gap:.25rem .65rem;justify-content:space-between}
+#show-all {display:none}
+@media(max-width:56rem) {
+  #show-all {display:block;color:#304b7d;background:none;border:0;padding:.4rem 0;text-decoration:underline;text-underline-offset:.18rem;font-size:.78rem}
+  .book-head {gap:.55rem;padding:.52rem .8rem;flex-wrap:wrap}
+  .book-head h3 {font-size:.92rem;margin-right:auto}
+  #clips:not(.expanded) button:not(.featured) {display:none}
+}
+@media(max-width:30rem) {
+  #demo {padding-top:1.6rem}
+  #stories {margin-top:.9rem}
+  #opening {font-size:.93rem;margin:.85rem 0 1rem}
+  #clips button {font-size:.84rem}
+  #clips b {min-width:2.9rem;font-size:.76rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #tracks i {animation:grow .5s .15s ease-out backwards;transform-origin:left}
+  #clips .featured.ready span {animation:arrive .22s ease-out}
 }

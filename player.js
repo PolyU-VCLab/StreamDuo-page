@@ -214,10 +214,20 @@ function makePlayer(root, label, stampId) {
     const item = stories[i];
     get("opening").textContent = item.intro;
     get("watch-clue").textContent="Replay the clue at "+format(item.clue)+" ↻";
+    const back = get("back-to-answer");
+    back.hidden = true;
+    const expand = get("show-all");
+    function showAll(all) {
+      expand.setAttribute("aria-expanded", String(all));
+      expand.textContent = all ? "Collapse" : "All captions";
+      get("clips").classList.toggle("expanded", all);
+    }
+    showAll(false);
+    expand.onclick = () => showAll(expand.getAttribute("aria-expanded") !== "true");
     get("watch-clue").onclick=()=>{
       player.seek(item.clue);
       player.play();
-      get("movie-player").scrollIntoView({block:"center"});
+      get("movie-player").parentElement.scrollIntoView({block:"center"});
     };
     get("query-time").textContent = "Question at "+format(item.end);
     get("query").textContent = item.question;
@@ -247,8 +257,14 @@ function makePlayer(root, label, stampId) {
     get("clips").replaceChildren(...lines);
     get("present").textContent="Recent frames  ·  "+format(item.recent)+" – "+format(item.end);
     get("present").onclick=()=>player.seek(item.recent);
+    back.onclick = () => {
+      player.seek(item.end);
+      get("with").querySelector("button")?.focus({preventScroll:true});
+      get("answers").scrollIntoView({block:"center"});
+    };
     get("reveal").onclick = () => {
       const show = get("answers").hidden;
+      back.hidden = true;
       player.seek(show ? item.end : 0);
       get(show ? "answers" : "movie-player").scrollIntoView({block:show ? "nearest" : "center"});
     };
@@ -266,6 +282,8 @@ function makePlayer(root, label, stampId) {
         b.lastChild.textContent=known ? excerpt : "Clip " + (idx+1);
         if (t >= item.end) highlight(b.lastChild, item.fact);
         b.classList.toggle("ready",known);
+        // In the compact notebook, show the supporting clip alongside the final answer.
+        b.classList.toggle("featured", t >= item.end ? excerpt.includes(item.fact) : idx === Math.max(0, completed - 1));
         b.setAttribute("aria-pressed",String(known && t < (item.clips[idx+1]?.[0] ?? item.recent)));
       });
       get("written").textContent=completed+" / "+lines.length+" clips";
@@ -274,7 +292,12 @@ function makePlayer(root, label, stampId) {
       get("with").textContent = item.answer;
       get("without").textContent = item.recentAnswer;
       if (t >= item.end) {
-        highlight(get("with"), item.fact, get("watch-clue").onclick);
+        back.hidden = true;
+        highlight(get("with"), item.fact, () => {
+          get("watch-clue").click();
+          back.hidden = false;
+          back.focus({preventScroll:true});
+        });
         if (item.name === "finals") highlight(get("without"), "JAMES");
       }
       get("reveal").textContent=t<item.end ? "Compare answers →" : "Back to start";

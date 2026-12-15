@@ -14,10 +14,10 @@
   <meta property="og:image" content="https://polyu-vclab.github.io/StreamDuo-page/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=resources15">
+  <link rel="stylesheet" href="style.css?v=resources16">
   <script defer src="results.js"></script>
-  <script defer src="player.js?v=replay13"></script>
-  <script defer src="demo.js?v=paper9"></script>
+  <script defer src="player.js?v=replay14"></script>
+  <script defer src="demo.js?v=paper10"></script>
   <script defer src="trace.js?v=trace7"></script>
 </head>
 <body id="top">
@@ -149,10 +149,15 @@
           <div>
             <div id="movie-player"></div>
             <div id="moments" role="group" aria-label="Jump to a frame in the replay"></div>
-            <button id="watch-clue" type="button"></button>
+            <div class="replay-links">
+              <button id="watch-clue" type="button"></button>
+              <button id="back-to-answer" type="button" hidden>Back to answers →</button>
+            </div>
           </div>
           <div class="notebook">
-            <div class="book-head"><h3>Caption memory</h3><span id="written"></span></div>
+            <div class="book-head"><h3>Caption memory</h3><span id="written"></span>
+              <button id="show-all" type="button" aria-controls="clips" aria-expanded="false">All captions</button>
+            </div>
             <div id="clips"></div>
             <button id="present" type="button"></button>
           </div>
@@ -207,26 +212,9 @@
       <div class="view-controls" hidden>
         <div role="group" aria-label="Results display">
           <button id="table-mode" type="button" aria-pressed="true">Table</button>
-          <button type="button" id="compare-mode" aria-pressed="false">Compare</button>
           <button id="chart-mode" type="button" aria-pressed="false">Chart</button>
         </div>
         <label id="metric-choice" hidden>Compare by <select id="metric-column"></select></label>
-      </div>
-      <div id="comparison" hidden>
-        <div class="pair">
-          <label>Model A<select id="model-a"></select></label>
-          <label>Model B<select id="model-b"></select></label>
-        </div>
-        <div class="profile">
-          <figure>
-            <svg id="radar" viewBox="-178 -165 356 330" role="img" aria-label="Per-task accuracy from 0 to 100 percent"></svg>
-            <figcaption id="scale-note">Task accuracy (%) · 25 points per ring</figcaption>
-          </figure>
-          <table id="deltas" aria-label="Task accuracy and difference in percentage points">
-            <thead><tr><th scope="col">Task</th><th scope="col">A (%)</th><th scope="col">B (%)</th><th scope="col">A − B (pp)</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
       </div>
       <div id="bars" hidden></div>
       <p class="swipe">Scroll horizontally for all task scores.</p>
