@@ -121,7 +121,7 @@ function makePlayer(root, label, stampId) {
     if (name === "finals" || name === "pilot") video.poster = "assets/replay/" + name + "-0.jpg";
     // Finals audio mix: CCTV Sports game footage with a commentary excerpt from
     // https://bbs.hupu.com/642198597.html. The recorded visual inputs are unchanged.
-    const revision = name === "finals" ? "stream11" : "stream10";
+    const revision = name === "finals" ? "stream12" : "stream10";
     video.src = times ? url : url + "?v=" + revision;
     draw(initial);
     toggleIcon();
@@ -191,6 +191,7 @@ function makePlayer(root, label, stampId) {
       "label": "Curry · 2022 NBA Finals",
       "recent": 22,
       "end": 25,
+      "duration": 33,
       "clue": 6,
       "clips": [
           [
@@ -302,7 +303,9 @@ function makePlayer(root, label, stampId) {
       get(show ? "answers" : "movie-player").scrollIntoView({block:show ? "nearest" : "center"});
     };
     let lastClip = -1;
-    player.load(item.name,null,t=>{
+    // Only playback extends past the question. Keep the evidence and answers fixed.
+    player.load(item.name,null,playbackTime=>{
+      const t = Math.min(playbackTime, item.end);
       const completed = item.clips.filter(([when]) => t >= when).length;
       const stage = completed + Number(t >= item.recent) + Number(t >= item.end);
       if (stage === lastClip) return;
@@ -334,7 +337,7 @@ function makePlayer(root, label, stampId) {
         if (item.name === "finals") highlight(get("without"), "JAMES");
       }
       get("reveal").textContent=t<item.end ? "Compare answers →" : "Back to start";
-    },0,item.end);
+    },0,item.duration ?? item.end);
   }
   if (stories.length>1) {
     get("stories").hidden=false;
