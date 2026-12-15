@@ -109,7 +109,7 @@
     return frame;
   }
   const frames = get("filmstrip");
-  const trace = makeCasePlayer(get("trace-player"), "Closet", "stamp");
+  const trace = makePlayer(get("trace-player"), "Closet", "stamp");
   times.forEach((t,i) => {
     const b = document.createElement("button");
     b.setAttribute("aria-label", (i<8 ? "History" : "Recent frame") + " at " + t + " seconds");
@@ -120,7 +120,7 @@
   whenNear(frames, () => {
     frames.querySelectorAll("image").forEach(image => image.setAttribute("href","assets/trace.jpg"));
   });
-  trace.load("closet", times, {duration:28, rate:1}, i => {
+  trace.load("closet", times, i => {
     [...frames.children].forEach((b,j) => b.setAttribute("aria-pressed", String(i===j)));
   }, 2);
   frames.addEventListener("keydown",e=>{

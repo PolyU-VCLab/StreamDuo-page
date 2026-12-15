@@ -34,9 +34,8 @@ function makePlayer(root, label, stampId) {
     </div>
   </div>`;
   const video = root.querySelector("video");
-  const isDemo = root.id === "movie-player";
   const buffering = root.querySelector(".buffering");
-  if (isDemo) video.preload = "auto";
+  if (root.id === "movie-player") video.preload = "auto";
   else whenNear(root, () => { video.preload = "auto"; });
   const button = root.querySelector(".toggle");
   const range = root.querySelector("input");
@@ -108,19 +107,19 @@ function makePlayer(root, label, stampId) {
   function load(name, times, render, initial=0, duration) {
     video.pause();
     samples = times;
-    sound.hidden = !isDemo;
+    sound.hidden = !!times;
     updateAudio();
-    video.setAttribute("aria-label",label + (sound.hidden ? " · silent replay" : " · replay with sound"));
+    video.setAttribute("aria-label",label + (sound.hidden ? " · model frames" : " · replay with sound"));
     paint = render;
     end = times ? times.length-1 : duration;
     pending = initial || null;
     range.max = end;
     range.step = times ? 1 : .01;
     warning.hidden = true;
-    buffering.hidden = isDemo;
+    buffering.hidden = true;
     const url = "assets/" + name + ".webm";
-    if (isDemo) video.poster = "assets/replay/" + name + "-0.jpg";
-    video.src = isDemo ? url+"?v=stream10" : url;
+    if (name === "finals" || name === "pilot") video.poster = "assets/replay/" + name + "-0.jpg";
+    video.src = times ? url : url+"?v=stream10";
     draw(initial);
     toggleIcon();
   }
@@ -128,8 +127,6 @@ function makePlayer(root, label, stampId) {
   for (const event of ["loadedmetadata", "progress", "loadeddata", "canplay", "canplaythrough"]) {
     video.addEventListener(event, applyPendingSeek);
   }
-  video.addEventListener("loadeddata", () => { if (!video.seeking) buffering.hidden = true; });
-  video.addEventListener("seeked", () => { buffering.hidden = true; });
   video.addEventListener("waiting", () => { buffering.hidden = video.paused; });
   for (const event of ["playing", "pause", "ended", "error"]) {
     video.addEventListener(event, () => { buffering.hidden = true; });
@@ -173,63 +170,6 @@ function makePlayer(root, label, stampId) {
     }
   });
   return {load, seek, play, pause:()=>video.pause()};
-}
-
-// Frame replays advance one sample per second. Source clips use the original
-// time base. Keep the selected evidence and the play/pause state across views.
-function makeCasePlayer(root, label, stampId) {
-  const player = makePlayer(root, label, stampId);
-  const video = root.querySelector("video");
-  const bar = document.createElement("div");
-  bar.className = "case-views";
-  bar.innerHTML = `<div role="group" aria-label="${label} playback view">
-    <button type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg>Model Frames</button>
-    <button type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l12 7-12 7z"/></svg>Video</button>
-  </div><small></small>`;
-  root.prepend(bar);
-  const [frames, source] = bar.querySelectorAll("button");
-  const info = bar.querySelector("small");
-  let name, times, clip, render, inVideo, position;
-
-  // Use only observations already visible at this point in the source.
-  function frameAt(t) {
-    let i = 0;
-    while (i + 1 < times.length && times[i + 1] <= t + 0.0005) i++;
-    return i;
-  }
-  function show(asVideo, index, resume) {
-    inVideo = asVideo;
-    frames.setAttribute("aria-pressed", String(!inVideo));
-    source.setAttribute("aria-pressed", String(inVideo));
-    info.textContent = inVideo ? clip.rate + " fps source" : (times.length - 4) + " history · 4 recent";
-    const paint = value => {
-      position = value;
-      if (render) render(inVideo ? frameAt(value) : value);
-    };
-    if (inVideo) player.load("cases/" + name, null, paint, times[index], clip.duration);
-    else player.load(name, times, paint, index);
-    if (resume) player.play();
-  }
-  function changeMode(asVideo) {
-    if (!clip || inVideo === asVideo) return;
-    const current = video.readyState >= 2 && !video.seeking ? video.currentTime : position;
-    const index = inVideo ? frameAt(current) : Math.min(times.length - 1, Math.floor(current));
-    show(asVideo, index, !video.paused && !video.ended);
-  }
-  frames.onclick = () => changeMode(false);
-  source.onclick = () => changeMode(true);
-  return {
-    load(key, stamps, media, onFrame, initial = 0) {
-      name = key;
-      times = stamps;
-      clip = media;
-      render = onFrame;
-      source.hidden = !clip;
-      frames.disabled = !clip;
-      show(false, initial, false);
-    },
-    seek(i) { player.seek(inVideo ? times[i] : i); }
-  };
 }
 
 (() => {
