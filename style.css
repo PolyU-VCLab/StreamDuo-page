@@ -224,7 +224,6 @@ dialog img {display:block;width:clamp(65rem,90vw,115rem)}
 #scores tbody tr.ours th {color:#234f79}
 #scores tbody tr:not(.group):hover {background:#fff4db}
 #scores.compact tbody td.best {font-weight:750}
-#scores.compact tbody tr td:last-child {font-weight:650}
 @media(max-width:59rem) {
  #benchmarks {grid-template-columns:repeat(3,minmax(0,1fr))}
  .logos {gap:.8rem}
@@ -424,13 +423,12 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 .cinema,.case-layout {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1rem,2.4vw,2rem);align-items:start}
 .monitor video {display:block;width:100%;aspect-ratio:16/9;background:#211e20;cursor:pointer}
 .unsupported {position:absolute;inset:0;padding:2rem;color:white;background:#291826}
-.transport,.film-credit,.book-head,#ask {display:flex;align-items:center;gap:1rem;justify-content:space-between}
+.transport,.book-head,#ask {display:flex;align-items:center;gap:1rem;justify-content:space-between}
 .transport {margin-top:.75rem;font:600 .82rem/1.2 var(--sans);font-variant-numeric:tabular-nums}
 .transport input {margin:0;flex:1;min-width:0;height:36px;accent-color:var(--maroon);cursor:pointer;touch-action:pan-y}
 .transport .toggle {border:none;color:white;background:var(--maroon);border-radius:50%;display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none}
 .transport .toggle:hover,#reveal:hover {background:var(--maroon-dark)}
 .toggle svg {width:18px;height:18px}
-.film-credit {margin-top:1rem;color:var(--muted);font-size:.79rem;flex-wrap:wrap;gap:.4rem}
 .notebook {border:1px solid var(--line);border-radius:.75rem;overflow:hidden}
 .book-head {padding:.84rem 1.1rem;background:#f3f6fc;color:#304b7d;font-size:.8rem}
 .book-head h3 {margin:0}
@@ -480,24 +478,23 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   nav a[href="#bibtex"] {display:none}
 }
 
-#watch-clue {padding:.3rem 0;border:none;background:none;color:var(--maroon)}
+#watch-clue {display:block;margin-top:.45rem;font-size:.79rem;padding:.3rem 0;border:none;background:none;color:var(--maroon)}
 #watch-clue:hover {text-decoration:underline;text-underline-offset:.2rem}
 #movie-player .monitor video {object-fit:contain}
 @media(max-width:36rem){#stories button {flex:1 1 100%}}
 
-.sound:not([hidden]), .clue-line {display:flex;align-items:center}
+.sound:not([hidden]) {display:flex;align-items:center}
 .sound {gap:.2rem}
 .sound .speaker {background:transparent;display:grid;place-items:center;padding:0;width:2rem;height:2.25rem;border:none;color:var(--maroon)}
 .speaker svg {width:1.25rem}
 .speaker.muted .waves,.speaker:not(.muted) .cross {display:none}
 .sound input {width:clamp(3rem,6vw,5rem)}
-.clue-line {margin-top:.45rem;justify-content:space-between;gap:.4rem;flex-wrap:wrap;color:var(--muted);font-size:.79rem}
 #movie-player .transport {gap:clamp(.4rem,1vw,.85rem)}
 @media(max-width:25rem) {
   #movie-player .transport {gap:.35rem;font-size:.74rem}
   #movie-player .transport output {white-space:nowrap}
   .sound input {width:2.65rem}
-  .film-credit,.clue-line {font-size:.75rem}
+  #watch-clue {font-size:.75rem}
 }
 
 @media (max-width: 22rem) {

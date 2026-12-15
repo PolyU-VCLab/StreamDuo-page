@@ -141,7 +141,7 @@ function makePlayer(root, label, stampId) {
 
 (() => {
   const movie = {
-    name:"pilot", title:"The Secret Life of Walter Mitty", youtube:"xab5GLFZCKQ&t=254s",
+    name:"pilot",
     clue:16.6, recent:29.8, end:33,
     clips:[
       [5.32, "A man in a grey jacket and light blue shirt is inside a helicopter, …"],
@@ -153,8 +153,6 @@ function makePlayer(root, label, stampId) {
   const stories = [{
       "name": "finals",
       "label": "Curry · 2022 NBA Finals",
-      "title": "Game 6 · CCTV Sports",
-      "url": "https://sports.cctv.com/2022/06/17/VIDEjRpxlglq9HJMi3DeR6E7220617.shtml",
       "recent": 22,
       "end": 25,
       "clue": 6,
@@ -195,10 +193,6 @@ function makePlayer(root, label, stampId) {
     [...get("stories").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
     const item = stories[i];
     get("opening").textContent = item.intro;
-    get("movie-source").textContent = item.title+" ↗";
-    get("movie-source").href = item.url || "https://www.youtube.com/watch?v="+item.youtube;
-    get("movie-format").textContent = "Qwen3-VL-8B · training-free";
-    get("audio-source").hidden = item.name!=="pilot";
     get("watch-clue").textContent="Replay the clue at "+format(item.clue)+" ↻";
     get("watch-clue").onclick=()=>{
       player.seek(item.clue);
