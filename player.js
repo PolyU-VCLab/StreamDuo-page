@@ -75,6 +75,7 @@ function makePlayer(root, label, stampId) {
     const ranges = video.seekable;
     for (let i = 0; i < ranges.length; i++) {
       if (ranges.start(i) <= pending && pending <= ranges.end(i)) {
+        video.removeAttribute("poster");
         video.currentTime = pending;
         pending = null;
         return;
@@ -100,6 +101,7 @@ function makePlayer(root, label, stampId) {
     range.step = times ? 1 : .01;
     warning.hidden = true;
     const url = "assets/" + name + ".webm";
+    if (name === "finals" || name === "pilot") video.poster = "assets/replay/" + name + "-0.jpg";
     video.src = url.startsWith("blob:") || times ? url : url+"?v=sound9";
     draw(initial);
     toggleIcon();
@@ -115,6 +117,7 @@ function makePlayer(root, label, stampId) {
   });
   video.addEventListener("ended", () => {draw(end);toggleIcon();});
   video.addEventListener("play", () => {
+    video.removeAttribute("poster");
     document.querySelectorAll("video").forEach(v => { if(v!==video) v.pause(); });
     toggleIcon();
   });
@@ -141,7 +144,7 @@ function makePlayer(root, label, stampId) {
 
 (() => {
   const movie = {
-    name:"pilot",
+    name:"pilot", moments:[3, 10, 16.6, 26, 31], fact:"white headphones",
     clue:16.6, recent:29.8, end:33,
     clips:[
       [5.32, "A man in a grey jacket and light blue shirt is inside a helicopter, …"],
@@ -151,7 +154,7 @@ function makePlayer(root, label, stampId) {
     ]
   };
   const stories = [{
-      "name": "finals",
+      "name": "finals", moments:[2, 6, 13, 19, 23], fact:"THOMPSON",
       "label": "Curry · 2022 NBA Finals",
       "recent": 22,
       "end": 25,
@@ -174,13 +177,13 @@ function makePlayer(root, label, stampId) {
               "… a Golden State Warriors player is seen gesturing while standing near the sideline as the game clock ticks down."
           ]
       ],
-      "intro": "As the final seconds tick away, Stephen Curry sits on the court. Watch who walks past him before the broadcast cuts to the Warriors’ celebration.",
+      "intro": "Watch who walks past Stephen Curry before the camera cuts to the Warriors’ celebration.",
       "question": "What name was printed above number 11 on the blue jersey near the seated player, and what are the players in blue doing now?",
       "answer": "The name \"THOMPSON\" was printed above number 11 on the blue jersey, and the players in blue are celebrating their victory by huddling together and being surrounded by reporters and cameras.",
       "recentAnswer": "The name \"JAMES\" was printed above number 11, and the players in blue are celebrating their championship victory."
   }, {
     ...movie, label:"The Secret Life of Walter Mitty",
-    intro:"Watch the scene move from the cockpit to the sea. Each caption appears once the model has seen the last sample in its clip.",
+    intro:"Watch the pilot in the cockpit before the camera cuts to the fishing boat.",
     question:"What was the helicopter pilot wearing on his ears?",
     recentAnswer:"Based on the provided images, it is not possible to determine what the helicopter pilot was wearing on his ears.",
     answer:"Based on the recent observations, the helicopter pilot was wearing white headphones."
@@ -188,6 +191,23 @@ function makePlayer(root, label, stampId) {
   const get = id => document.getElementById(id);
   const player = makePlayer(get("movie-player"),"Demo");
   const format = t => t.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+" s";
+  // Emphasize a verbatim phrase only after revealing the recorded answer.
+  function highlight(node, phrase, replay) {
+    const text = node.textContent;
+    const start = text.indexOf(phrase);
+    if (start < 0) return;
+    const mark = document.createElement("mark");
+    mark.textContent = phrase;
+    const part = replay ? document.createElement("button") : mark;
+    if (replay) {
+      part.type = "button";
+      part.title = get("watch-clue").textContent;
+      part.setAttribute("aria-label", phrase + " · " + part.title);
+      part.onclick = replay;
+      part.append(mark);
+    }
+    node.replaceChildren(text.slice(0, start), part, text.slice(start + phrase.length));
+  }
   function selectStory(i) {
     player.pause();
     [...get("stories").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
@@ -197,41 +217,66 @@ function makePlayer(root, label, stampId) {
     get("watch-clue").onclick=()=>{
       player.seek(item.clue);
       player.play();
+      get("movie-player").scrollIntoView({block:"center"});
     };
     get("query-time").textContent = "Question at "+format(item.end);
     get("query").textContent = item.question;
-    get("without").textContent = item.recentAnswer;
-    get("with").textContent = item.answer;
+    const moments = item.moments.map((time, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      const image = document.createElement("img");
+      image.alt = "";
+      image.src = "assets/replay/" + item.name + "-" + (index + 1) + ".jpg";
+      const label = document.createElement("span");
+      label.textContent = format(time);
+      button.append(image, label);
+      button.setAttribute("aria-label", "Jump to " + format(time));
+      button.onclick = () => player.seek(time);
+      return button;
+    });
+    get("moments").replaceChildren(...moments);
     const lines = item.clips.map(([when],index)=>{
       const btn = document.createElement("button");
       btn.type="button";
       btn.innerHTML="<b></b><span></span>";
       btn.firstChild.textContent=format(when);
       btn.onclick=()=>player.seek(when);
-      btn.lastChild.textContent="Clip "+(index+1)+" · Jump to caption";
+      btn.title = "Jump to caption at " + format(when);
       return btn;
     });
     get("clips").replaceChildren(...lines);
     get("present").textContent="Recent frames  ·  "+format(item.recent)+" – "+format(item.end);
     get("present").onclick=()=>player.seek(item.recent);
-    get("reveal").onclick=()=>player.seek(get("answers").hidden ? item.end : 0);
+    get("reveal").onclick = () => {
+      const show = get("answers").hidden;
+      player.seek(show ? item.end : 0);
+      get(show ? "answers" : "movie-player").scrollIntoView({block:show ? "nearest" : "center"});
+    };
     let lastClip = -1;
     player.load(item.name,null,t=>{
-      const stage = item.clips.filter(([when])=>t>=when).length + Number(t>=item.recent) + Number(t>=item.end);
-      if (stage===lastClip) return;
-      lastClip=stage;
-      let count=0;
+      const completed = item.clips.filter(([when]) => t >= when).length;
+      const stage = completed + Number(t >= item.recent) + Number(t >= item.end);
+      if (stage === lastClip) return;
+      lastClip = stage;
+      const moment = t >= item.recent ? item.clips.length : Math.min(completed, item.clips.length - 1);
+      moments.forEach((button, i) => button.setAttribute("aria-pressed", String(i === moment)));
       item.clips.forEach(([when,excerpt],idx)=>{
         const known=t>=when;
-        if (known) count++;
         const b=lines[idx];
-        b.lastChild.textContent=known ? excerpt : "Clip "+(idx+1)+" · Jump to caption";
+        b.lastChild.textContent=known ? excerpt : "Clip " + (idx+1);
+        if (t >= item.end) highlight(b.lastChild, item.fact);
         b.classList.toggle("ready",known);
         b.setAttribute("aria-pressed",String(known && t < (item.clips[idx+1]?.[0] ?? item.recent)));
       });
-      get("written").textContent=count+" / "+lines.length+" clips";
+      get("written").textContent=completed+" / "+lines.length+" clips";
       get("present").setAttribute("aria-pressed",String(t>=item.recent));
       get("answers").hidden=t<item.end;
+      get("with").textContent = item.answer;
+      get("without").textContent = item.recentAnswer;
+      if (t >= item.end) {
+        highlight(get("with"), item.fact, get("watch-clue").onclick);
+        if (item.name === "finals") highlight(get("without"), "JAMES");
+      }
       get("reveal").textContent=t<item.end ? "Compare answers →" : "Back to start";
     },0,item.end);
   }

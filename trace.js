@@ -110,9 +110,6 @@
   }
   const frames = get("filmstrip");
   const trace = makePlayer(get("trace-player"), "Closet", "stamp");
-  trace.load("closet", times, i => {
-    [...frames.children].forEach((b,j) => b.setAttribute("aria-pressed", String(i===j)));
-  }, 2);
   times.forEach((t,i) => {
     const b = document.createElement("button");
     b.setAttribute("aria-label", (i<8 ? "History" : "Recent frame") + " at " + t + " seconds");
@@ -120,6 +117,9 @@
     b.addEventListener("click",()=>trace.seek(i));
     frames.append(b);
   });
+  trace.load("closet", times, i => {
+    [...frames.children].forEach((b,j) => b.setAttribute("aria-pressed", String(i===j)));
+  }, 2);
   frames.addEventListener("keydown",e=>{
     if(!["ArrowRight","ArrowLeft"].includes(e.key)) return;
     e.preventDefault();
@@ -146,11 +146,16 @@
   const dot=svg("circle",{r:5,stroke:"#ffffff","stroke-width":2});
   plot.append(cursor,dot);
   const slider=get("layer");
+  const edits = document.querySelectorAll(".intervention button");
+  const paired = get("margin-pair").querySelectorAll("b");
+  const signed = value => (value > 0 ? "+" : "") + value;
   let active=0;
   function readLayer() {
     const i=Number(slider.value)-24;
     const value=margins[i][active];
-    get("logit").textContent=(value>0?"+":"")+value;
+    get("logit").textContent=signed(value);
+    paired[0].textContent=signed(margins[i][0]);
+    paired[1].textContent=signed(margins[i][3]);
     get("layer-id").textContent=slider.value;
     slider.setAttribute("aria-valuetext","Layer "+slider.value+", margin "+get("logit").textContent);
     cursor.setAttribute("x1",X(i));cursor.setAttribute("x2",X(i));
@@ -162,11 +167,12 @@
     slider.value = Math.round((pt.x-35)/35)+24;
     readLayer();
   }
-  plot.addEventListener("pointerdown",point);
+  plot.addEventListener("pointerdown",e=>{plot.setPointerCapture(e.pointerId);point(e)});
   plot.addEventListener("pointermove",e=>{if(e.buttons===1)point(e)});
   const choices=get("trace-choices");
   function choose(i) {
     active=i;
+    edits.forEach((b,j) => b.setAttribute("aria-pressed", String(i === (j ? 3 : 0))));
     const s=series[i];
     get("trace").style.setProperty("--series",s.color);
     [...choices.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
@@ -184,6 +190,8 @@
     b.addEventListener("click",()=>choose(i));
     choices.append(b);
   });
+  edits[0].onclick=()=>choose(0);
+  edits[1].onclick=()=>choose(3);
   choose(0);
   get("trace").hidden=false;
 

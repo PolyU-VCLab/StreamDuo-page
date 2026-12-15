@@ -148,7 +148,6 @@ function showTable(index) {
   const config = tables[index];
   write("finding", config.finding);
   write("table-number", "Table " + (index + 1));
-  byId("rank-note").hidden = Boolean(config.headers);
   byId("tasks").parentElement.hidden = Boolean(config.headers);
   select("benchmarks", index);
   const { note, columns, tasks, groups, total } = config;
@@ -217,17 +216,117 @@ function setupChart(index) {
   const labels = table.headers ? table.headers.slice(1) : [...table.tasks, table.total];
   const offset = table.headers ? 1 : 2;
   metricColumn.replaceChildren(...labels.map((label,i) => new Option(label,i + offset)));
-  metricColumn.value = String([13,12,2,3,1,2][index]);
-  displayChart(byId("chart-mode").getAttribute("aria-pressed") === "true");
+  metricColumn.value = String([13,12,2,3,1,3][index]);
+  if (index < 2) populateModels();
+  setView(view);
 }
-function displayChart(show) {
-  byId("table-mode").setAttribute("aria-pressed", String(!show));
-  byId("chart-mode").setAttribute("aria-pressed", String(show));
-  byId("bars").hidden = byId("metric-choice").hidden = !show;
-  byId("scores").parentElement.hidden = show;
-  document.querySelector(".swipe").hidden = show;
-  byId("rank-note").hidden = show || !!tables[tableIndex].headers;
-  if (show) drawBars();
+// Use published cells for every view, including missing values and rounding.
+const models = [byId("model-a"), byId("model-b")];
+let readerSize = "8B";
+let view = "table";
+function populateModels() {
+  const rows = benchmarks[tableIndex];
+  models.forEach((select, i) => {
+    const names = rows.map(({cells, group}, j) =>
+      new Option(group === "SimpleStream" ? "SimpleStream · " + cells[0] : cells[0], j));
+    select.replaceChildren(...names);
+    select.selectedIndex = rows.findIndex(({group,cells}) => i === 0
+      ? cells[0] === "StreamDuo-" + readerSize
+      : group === "SimpleStream" && cells[0].includes(readerSize));
+    select.dataset.previous = select.value;
+  });
+}
+
+function drawComparison() {
+  const config = tables[tableIndex];
+  const pair = models.map(select => benchmarks[tableIndex][select.selectedIndex].cells);
+  const rows = byId("deltas").tBodies[0];
+  rows.replaceChildren();
+  const axes = [];
+  const labels = [...config.columns, config.total];
+  labels.forEach((name, i) => {
+    const average = name === "Avg." || name === "ALL";
+    const values = pair.map(cells => cells[2 + i]);
+    const [a,b] = values.map(Number);
+    const row = rows.insertRow();
+    const label = config.tasks[i] || "Overall";
+    row.append(columnTag(average ? label : name, {scope:"row", title:label}));
+    values.forEach(v => row.insertCell().textContent = v);
+    const delta = row.insertCell();
+    const diff = Math.round((a - b) * 100) / 100;
+    delta.textContent = Number.isFinite(diff) ? (diff > 0 ? "+" : "") + diff.toFixed(2) : "–";
+    if (diff) delta.className = diff > 0 ? "positive" : "negative";
+    if (average) row.className = "average";
+    else axes.push({name, scores:[a,b]});
+  });
+  drawRadar(axes);
+}
+
+function drawRadar(axes) {
+  const chart = byId("radar");
+  chart.replaceChildren();
+  function add(tag, attrs) {
+    const node = document.createElementNS(chart.namespaceURI, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    chart.append(node);
+    return node;
+  }
+  function point(i, radius) {
+    const angle = 2 * Math.PI * i / axes.length;
+    return [Math.sin(angle) * radius, -Math.cos(angle) * radius];
+  }
+  for (const r of [31,62,93,124]) {
+    add("polygon", {points:axes.map((_, i) => point(i, r)).join(" "), class:"ring"});
+  }
+  axes.forEach(({name}, i) => {
+    const [x2,y2] = point(i,124);
+    const [x,y] = point(i,146);
+    add("line", {x1:0, y1:0, x2, y2});
+    add("text", {x, y, "text-anchor":"middle", "dominant-baseline":"middle"}).textContent = name;
+  });
+  let missing = "";
+  for (const j of [1,0]) {
+    const points = axes.map(({scores}, i) => Number.isFinite(scores[j]) ? point(i, 1.24 * scores[j]) : null);
+    const cls = j ? "model-b" : "model-a";
+    if (points.includes(null)) {
+      missing = j === 0 ? "A" : "B";
+      points.forEach((p,i) => {
+        const next = points[(i + 1) % points.length];
+        if (p && next) add("line", {x1:p[0],y1:p[1],x2:next[0],y2:next[1],class:cls});
+      });
+    } else add("polygon", {points:points.join(" "), class:cls});
+    points.forEach((p,i) => {
+      if (!p) return;
+      const dot = add("circle", {cx:p[0],cy:p[1],r:3.1,class:cls});
+      const title = document.createElementNS(chart.namespaceURI,"title");
+      title.textContent = axes[i].name + " · " + (j ? "B" : "A") + " " + axes[i].scores[j] + "%";
+      dot.append(title);
+    });
+  }
+  byId("scale-note").textContent = "Task accuracy (%) · 25 points per ring" +
+    (missing ? " · Model " + missing + " reports only overall accuracy." : "");
+}
+models.forEach(select => select.addEventListener("change", () => {
+  const other = models.find(m => m !== select);
+  if (select.value === other.value) other.value = select.dataset.previous;
+  models.forEach(m => m.dataset.previous = m.value);
+  drawComparison();
+}));
+
+function setView(mode) {
+  const main = tableIndex < 2;
+  view = mode === "compare" && !main ? "table" : mode;
+  byId("compare-mode").hidden = !main;
+  for (const key of ["table","chart","compare"]) {
+    byId(key + "-mode").setAttribute("aria-pressed", String(view === key));
+  }
+  byId("bars").hidden = byId("metric-choice").hidden = view !== "chart";
+  byId("comparison").hidden = view !== "compare";
+  byId("scores").parentElement.hidden = view !== "table";
+  document.querySelector(".swipe").hidden = view !== "table";
+  byId("rank-note").hidden = view !== "table" || !main;
+  if (view === "chart") drawBars();
+  if (view === "compare") drawComparison();
 }
 function drawBars() {
   const column = Number(metricColumn.value);
@@ -264,8 +363,9 @@ function drawBars() {
   byId("bars").replaceChildren(note,list);
 }
 metricColumn.addEventListener("change",drawBars);
-byId("table-mode").addEventListener("click",()=>displayChart(false));
-byId("chart-mode").addEventListener("click",()=>displayChart(true));
+for (const mode of ["table","compare","chart"]) {
+  byId(mode + "-mode").addEventListener("click", () => setView(mode));
+}
 document.querySelector(".view-controls").hidden = false;
 
 const viewer = byId("viewer");
@@ -290,16 +390,36 @@ showTable(0);
 // Use the same table rows for the first-screen comparison and the full results.
 const sizes = document.querySelector(".sizes");
 function compareReaders(size) {
+  readerSize = size;
+  if (tableIndex < 2) {
+    populateModels();
+    if (view === "compare") drawComparison();
+  }
   const name = "StreamDuo-" + size;
   for (const button of sizes.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.textContent === size));
   }
+  write("reader", "Qwen3-VL-" + size);
   for (const link of document.querySelectorAll(".scores a")) {
     const rows = benchmarks[Number(link.dataset.bench)];
-    const score = (group, label) => rows.find(row =>
-      row.group === group && row.cells[0] === label).cells.at(-1);
-    const result = score("StreamDuo", name);
-    const baseline = score("SimpleStream", "Qwen3-VL-" + size + " + 4f");
+    const cells = (group, label) => rows.find(row =>
+      row.group === group && row.cells[0] === label).cells;
+    const duo = cells("StreamDuo", name);
+    const simple = cells("SimpleStream", "Qwen3-VL-" + size + " + 4f");
+    if (link.dataset.bench === "0") {
+      // Table 1 starts with the method and video input, then the two track groups.
+      const realtime = 1 + tables[0].groups[0][1];
+      const backward = realtime + tables[0].groups[1][1];
+      byId("tracks").querySelectorAll("div").forEach((row, i) => {
+        const column = i === 0 ? backward : realtime;
+        row.children[1].textContent = simple[column] + " → " + duo[column];
+        row.querySelector("b").textContent = "+" + (duo[column] - simple[column]).toFixed(2) + " pp";
+        row.style.setProperty("--base", simple[column] + "%");
+        row.style.setProperty("--total", duo[column] + "%");
+      });
+    }
+    const result = duo.at(-1);
+    const baseline = simple.at(-1);
     const gain = Number(result) - Number(baseline);
     const unit = document.createElement("small");
     unit.textContent = "%";
@@ -311,8 +431,38 @@ function compareReaders(size) {
   }
 }
 for (const button of sizes.querySelectorAll("button")) {
-  button.addEventListener("click", () => compareReaders(button.textContent));
+  button.addEventListener("click", () => {
+    if (readerSize === button.textContent) return;
+    compareReaders(button.textContent);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll(".scores strong").forEach(el =>
+        el.animate([{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"none"}], {duration:220}));
+    }
+  });
 }
 compareReaders("8B");
 sizes.hidden = false;
 document.querySelector(".comparison-note").hidden = false;
+
+byId("tracks").hidden = false;
+
+// Keep the section marker in sync with scrolling and direct links.
+const sections = new Map([...document.querySelectorAll("nav a")].map(link =>
+  [document.querySelector(link.hash), link]));
+let currentSection;
+function markSection() {
+  const threshold = Math.max(105, innerHeight * .25);
+  let current;
+  for (const [section, link] of sections) {
+    const {top, bottom} = section.getBoundingClientRect();
+    if (top <= threshold && bottom > threshold) current = link;
+  }
+  if (current === currentSection) return;
+  currentSection?.removeAttribute("aria-current");
+  current?.setAttribute("aria-current", "location");
+  currentSection = current;
+}
+window.addEventListener("scroll", markSection, {passive:true});
+window.addEventListener("resize", markSection);
+window.addEventListener("load", markSection);
+markSection();

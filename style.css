@@ -343,7 +343,7 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 #verdict {color:var(--series);margin-left:.5rem}
 #prediction {display:block;font:600 clamp(1.15rem,1.7vw,1.5rem)/1.3 var(--serif);margin:.3rem 0 .48rem}
 #reason {min-height:3.1em}
-.trace-meta {border-top:1px solid var(--line);display:flex;justify-content:space-between;padding-top:1rem;font-size:.84rem;font-variant-numeric:tabular-nums}
+.trace-meta {border-top:1px solid var(--line);display:flex;justify-content:space-between;padding-top:1rem;font-size:.82rem;font-variant-numeric:tabular-nums}
 #layer-id,#logit {color:var(--series);margin-left:.25rem}
 #trace-choices button,.trace-meta,#bars,#results table {font-family:Arial,Helvetica,sans-serif}
 #trace-plot {width:100%;display:block;cursor:crosshair;touch-action:pan-y}
@@ -499,4 +499,139 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 
 @media (max-width: 22rem) {
   .actions {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+
+/* The overview shares Table 1's track averages and the selected reader size. */
+nav a[aria-current] {color:var(--gold);text-decoration:underline;text-underline-offset:.42em}
+#tracks {margin-top:1.15rem;padding-top:.95rem;border-top:1px solid #fff4}
+#tracks h3 {font:650 .72rem/1.45 var(--sans);color:#f4e1cd;text-transform:uppercase;letter-spacing:.09em}
+#tracks div {display:grid;grid-template-columns:1fr auto 5.3rem;gap:.5rem;align-items:baseline;margin-top:.52rem;font-size:.82rem;font-variant-numeric:tabular-nums}
+#tracks b {text-align:right;color:#ffdfa7;font-weight:650}
+.comparison-note {color:#e3d8d7;margin-top:.95rem}
+@media(min-width:69rem) {
+  .actions {grid-template-columns:repeat(5,auto);max-width:100%}
+  .actions a {padding:.64rem .35rem;font-size:.82rem;gap:.32rem}
+}
+@media(max-width:68.99rem) {
+  .actions {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .actions a {grid-column:span 2}
+  .actions a:nth-child(-n+2) {grid-column:span 3}
+}
+@media(max-width:29rem),(min-width:48.01rem) and (max-width:59rem) {
+  #tracks div {font-size:clamp(.69rem,3.1vw,.75rem);grid-template-columns:1fr auto 4.25rem;gap:.25rem}
+  #tracks {margin-top:.8rem;padding-top:.75rem}
+  #tracks h3 {font-size:.66rem}
+  .comparison-note {font-size:.69rem}
+}
+
+/* Clickable stills follow the four historical clips and recent window. */
+#moments {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.28rem,.6vw,.5rem);margin-top:.8rem}
+#moments button {position:relative;border:0;padding:0;background:#171318;overflow:hidden;border-radius:.38rem;aspect-ratio:16/10}
+#moments img {display:block;width:100%;height:100%;object-fit:cover;opacity:.85}
+#moments span {position:absolute;bottom:0;left:0;right:0;text-align:left;background:linear-gradient(transparent,#000d);color:white;font-size:clamp(.64rem,2.4vw,.78rem);padding:.6rem .35rem .16rem}
+#moments button[aria-pressed=true] {box-shadow:0 0 0 2px white,0 0 0 4px var(--history)}
+#moments button:last-child[aria-pressed=true] {box-shadow:0 0 0 2px white,0 0 0 4px var(--realtime)}
+#moments button:is(:hover,[aria-pressed=true]) img {opacity:1}
+#movie-player .monitor:has(video[poster])::after {content:"";pointer-events:none;position:absolute;inset:0;margin:auto;width:3.75rem;height:3.75rem;border:1px solid #fff9;border-radius:50%;background:#24102099 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M6 3L21 12 6 21Z'/%3E%3C/svg%3E") center / 50% no-repeat}
+#demo mark {background:#ffe1a7;color:var(--ink);border-radius:.18rem;font-weight:650}
+@media(prefers-reduced-motion:no-preference) {
+  #moments img {transition:opacity .18s, transform .22s}
+  #moments button:hover img {transform:scale(1.07)}
+  #clips mark,#with mark {animation:arrive .25s ease-out}
+}
+
+#clips button:not(.ready)::after {content:"→";margin-left:auto;color:#42628e}
+#clips button:not(.ready) {color:#56647b}
+#clips button:not(.ready):is(:hover,:focus-visible)::after {content:"Jump to caption →";font-size:.78rem}
+@media(min-width:56.01rem) {
+  .notebook {display:flex;flex-direction:column;align-self:stretch}
+  #clips {display:grid;flex:1;grid-template-rows:repeat(4,1fr)}
+  #clips button {padding-block:.65rem}
+}
+@media(max-width:30rem) {
+  .stage {padding-block:1.55rem;gap:1.25rem}
+  #clips button {padding:.72rem;gap:.65rem}
+}
+@media(max-width:24rem) {
+  #tracks div {grid-template-columns:1fr auto}
+  #tracks div span:first-child {grid-column:1/-1;font-weight:600}
+}
+
+/* Paired task profiles for the two main benchmarks. */
+#comparison {--a:var(--maroon);--b:#266888;padding-block:.5rem}
+.pair,.profile {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,4vw,3rem)}
+.pair label {font-size:.83rem;font-weight:700;color:var(--a)}
+.pair label+label {color:var(--b)}
+.pair label::before {content:"";display:inline-block;width:1.4rem;border-top:3px solid currentColor;vertical-align:middle;margin-right:.5rem}
+.pair label+label::before {border-top-style:dashed}
+.pair select {display:block;width:100%;padding:.62rem;margin-top:.3rem;border:1px solid var(--line);background:white;border-radius:.4rem;color:var(--ink);font:550 .92rem var(--sans)}
+.profile {align-items:center;margin-top:1.5rem}
+.profile figure {margin:0;text-align:center}
+#radar {display:block;width:min(100%,28rem);margin:auto}
+#radar text {font:600 12px Arial,sans-serif;fill:var(--ink)}
+#radar .ring,#radar line {fill:none;stroke:var(--line);stroke-width:.8}
+#radar .model-a {color:var(--a)}
+#radar .model-b {color:var(--b);stroke-dasharray:5 3}
+#radar :is(.model-a,.model-b) {stroke:currentColor;stroke-width:2;fill:currentColor;fill-opacity:.09}
+#radar circle:is(.model-a,.model-b) {fill-opacity:1;stroke:white;stroke-width:1;stroke-dasharray:none}
+#scale-note {font-size:.81rem;text-align:center;margin-top:.35rem}
+#deltas {border-collapse:collapse;font: .86rem/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#deltas :is(th,td) {text-align:right;padding:.42rem .5rem;border-bottom:1px solid var(--line)}
+#deltas th:first-child {text-align:left}
+#deltas thead th:nth-child(2) {color:var(--a)}
+#deltas thead th:nth-child(3) {color:var(--b)}
+#deltas .average {background:var(--cream);font-weight:700}
+#deltas tbody tr:hover {background:#f6eced}
+#deltas td:last-child {font-weight:700}
+@media(max-width:48rem) {
+  .profile {grid-template-columns:1fr}
+  .pair {gap:.6rem}
+  .pair label {min-width:0}
+  .pair select {font-size:.8rem;padding:.55rem .2rem}
+  #deltas :is(th,td) {font-size:.77rem;padding:.36rem .23rem}
+}
+@media(max-width:34rem) {
+  .pair {grid-template-columns:1fr}
+  .pair label {display:grid;grid-template-columns:1rem auto minmax(0,1fr);align-items:center;gap:.45rem}
+  .pair label::before {width:1rem}
+  .pair select {margin:0}
+  .view-controls button {padding:.42rem .8rem}
+}
+
+/* Compare the two interventions without changing the visual input. */
+.intervention {margin-top:1.35rem}
+.intervention h4 {font-size:.94rem;margin:0 0 .55rem}
+.intervention div,#margin-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.intervention button {--accent:#305b88;display:block;text-align:left;color:var(--ink);border-color:var(--line);padding:.85rem;font:450 .9rem/1.55 var(--sans)}
+.intervention button+button {--accent:#a12b3b}
+.intervention button span {display:block;color:var(--accent);font-weight:700;margin-bottom:.32rem}
+.intervention strong {background:color-mix(in srgb,var(--accent) 12%,white);padding:.08rem .18rem;border-radius:.18rem;color:var(--accent)}
+.intervention button:is([aria-pressed=true],:hover) {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,white)}
+.intervention button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent)}
+#margin-pair {font-size:.82rem;margin-top:.7rem;font-variant-numeric:tabular-nums;color:#305b88}
+#margin-pair span+span {text-align:right;color:#a12b3b}
+#margin-pair b {margin-left:.28rem}
+#demo #without mark {background:#ffe2da;color:#8b291a}
+@media (max-width:26rem),(min-width:48.01rem) and (max-width:54rem) {
+  .long-label {display:none}
+  .intervention button {font-size:.8rem;padding:.62rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html {scroll-behavior:smooth}
+  nav a {transition:color .2s}
+  .margin-scale span {transition:left .24s,width .24s}
+  #radar polygon:not(.ring),#comparison:not([hidden]),#answers:not([hidden]) {animation:arrive .24s ease-out}
+  #tracks i::before,#tracks i::after {transition:width .38s ease-out}
+}
+
+#tracks i {position:relative;grid-column:1/-1;background:#fff2;height:4px;border-radius:4px;overflow:hidden}
+#tracks i::before,#tracks i::after {content:"";position:absolute;inset:0 auto 0 0;width:var(--total);background:var(--gold)}
+#tracks i::after {width:var(--base);background:#ada6ac}
+#with button {display:inline;border:0;padding:0;background:none;font:inherit}
+#with button mark {text-decoration:underline;text-underline-offset:3px;text-decoration-style:dotted}
+#with button:is(:hover,:focus-visible) mark {background:var(--gold)}
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: view()) {
+    #demo h2,#results h2,#case-studies h2 {animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  }
 }

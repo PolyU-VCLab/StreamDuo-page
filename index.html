@@ -14,11 +14,11 @@
   <meta property="og:image" content="https://polyu-vclab.github.io/StreamDuo-page/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=resources14">
+  <link rel="stylesheet" href="style.css?v=resources15">
   <script defer src="results.js"></script>
-  <script defer src="player.js?v=replay12"></script>
-  <script defer src="demo.js?v=paper8"></script>
-  <script defer src="trace.js?v=arial6"></script>
+  <script defer src="player.js?v=replay13"></script>
+  <script defer src="demo.js?v=paper9"></script>
+  <script defer src="trace.js?v=trace7"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -45,7 +45,7 @@
           <h1><span class="project-name">Stream<span>Duo</span></span>
             <span class="paper-title">Harmonizing <em>Past and Present</em></span>
           </h1>
-          <p class="subtitle">StreamDuo pairs <strong>caption memory</strong> for past events with <strong>recent frames</strong> for current details. These views also enable <strong>self-improvement</strong>. During training, two frozen copies of the same backbone each use one view to guide a single student.</p>
+          <p class="subtitle">StreamDuo uses <strong>caption memory</strong> to recall past events and <strong>recent frames</strong> to see what is happening now. For <strong>self-improvement</strong>, two frozen copies of the same model teach a single student, each using one of these views.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
             <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Demo</a>
             <a href="https://github.com/PolyU-VCLab/StreamDuo" aria-describedby="access"><img src="assets/github.svg" alt="">Code</a>
@@ -73,7 +73,12 @@
               <span>StreamDuo-8B</span>
             </a>
           </div>
-          <p class="comparison-note" hidden>Gains over our four-frame SimpleStream reproduction at the same Qwen3-VL model size.</p>
+          <div id="tracks" hidden>
+            <h3>OVO-Bench by track (%)</h3>
+            <div><span>Backward Tracing</span><span></span><b></b><i aria-hidden="true"></i></div>
+            <div><span>Real-Time <span class="long-label">Visual </span>Perception</span><span></span><b></b><i aria-hidden="true"></i></div>
+          </div>
+          <p class="comparison-note" hidden>SimpleStream (4 frames) → StreamDuo · <span id="reader"></span></p>
         </div>
       </div>
     </div>
@@ -143,6 +148,7 @@
         <div class="cinema">
           <div>
             <div id="movie-player"></div>
+            <div id="moments" role="group" aria-label="Jump to a frame in the replay"></div>
             <button id="watch-clue" type="button"></button>
           </div>
           <div class="notebook">
@@ -201,9 +207,26 @@
       <div class="view-controls" hidden>
         <div role="group" aria-label="Results display">
           <button id="table-mode" type="button" aria-pressed="true">Table</button>
+          <button type="button" id="compare-mode" aria-pressed="false">Compare</button>
           <button id="chart-mode" type="button" aria-pressed="false">Chart</button>
         </div>
         <label id="metric-choice" hidden>Compare by <select id="metric-column"></select></label>
+      </div>
+      <div id="comparison" hidden>
+        <div class="pair">
+          <label>Model A<select id="model-a"></select></label>
+          <label>Model B<select id="model-b"></select></label>
+        </div>
+        <div class="profile">
+          <figure>
+            <svg id="radar" viewBox="-178 -165 356 330" role="img" aria-label="Per-task accuracy from 0 to 100 percent"></svg>
+            <figcaption id="scale-note">Task accuracy (%) · 25 points per ring</figcaption>
+          </figure>
+          <table id="deltas" aria-label="Task accuracy and difference in percentage points">
+            <thead><tr><th scope="col">Task</th><th scope="col">A (%)</th><th scope="col">B (%)</th><th scope="col">A − B (pp)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div id="bars" hidden></div>
       <p class="swipe">Scroll horizontally for all task scores.</p>
@@ -219,13 +242,20 @@
       <h2>How caption memory guides answer selection</h2>
       <article id="trace" hidden aria-labelledby="trace-title">
         <h3 id="trace-title">Where can I keep a new ironed shirt?</h3>
-        <p class="lead">The closet appears in the history but is absent from the recent window. Both visual and caption memory recover D. Caption memory gives D a larger final margin. Replacing the closet with a dresser in both captions changes the prediction to B while the visual inputs stay fixed.</p>
+        <p class="lead">The closet is visible at 8 s but absent from the four recent frames. Change the object in both historical captions and follow the score for the correct answer, D, through the decoder.</p>
         <div class="playback">
           <div>
             <div id="trace-player"></div>
             <div id="filmstrip" role="group" aria-label="Browse representative frames"></div>
             <div class="timeline"><span>History · 0–23 s</span><span>Recent · 24–27 s</span></div>
-            <p class="explain">Play or drag through 12 sampled frames. The timestamps refer to the original video. Changing the memory input keeps the question and four recent frames fixed.</p>
+            <div class="intervention">
+              <h4>Caption intervention</h4>
+              <div role="group" aria-label="Compare the original and edited captions">
+                <button type="button"><span>Original</span><strong>closet</strong> containing hanging clothes</button>
+                <button type="button"><span>Edited</span><strong>dresser</strong> containing folded shirts</button>
+              </div>
+              <p class="explain">The question and recent frames stay fixed. Select a caption to inspect the recorded prediction.</p>
+            </div>
           </div>
           <div class="trace-right">
             <div id="trace-choices" role="group" aria-label="Memory condition"></div>
@@ -237,6 +267,9 @@
             <div class="trace-meta"><label for="layer">Decoder layer <b id="layer-id"></b></label><span>Margin for D <strong id="logit"></strong></span></div>
             <svg id="trace-plot" viewBox="0 0 480 207" role="img" aria-label="Logit margin for the correct answer D across decoder layers 24 to 36"></svg>
             <input id="layer" type="range" min="24" max="36" value="36">
+            <div id="margin-pair" aria-label="Original and edited margins at the selected layer">
+              <span>Original <b></b></span><span>Edited <b></b></span>
+            </div>
           </div>
         </div>
         <p class="trace-note">Drag the decoder slider to inspect each layer. A positive margin means D scores higher than every other option at that layer.</p>
