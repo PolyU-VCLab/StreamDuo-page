@@ -45,7 +45,7 @@
           <h1><span class="project-name">Stream<span>Duo</span></span>
             <span class="paper-title">Harmonizing <em>Past and Present</em></span>
           </h1>
-          <p class="subtitle">StreamDuo pairs compact <strong>caption memory</strong> for past events with <strong>raw recent frames</strong> for fine-grained perception. Duo Supervision distills these complementary views into a single reader through on-policy self-distillation.</p>
+          <p class="subtitle">StreamDuo pairs <strong>caption memory</strong> for past events with <strong>recent frames</strong> for current details. These views also enable <strong>self-improvement</strong>. During training, two frozen copies of the same backbone each use one view to guide a single student.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
             <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Demo</a>
             <a href="https://github.com/PolyU-VCLab/StreamDuo" aria-describedby="access"><img src="assets/github.svg" alt="">Code</a>
@@ -117,7 +117,7 @@
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Harmonizing past and present</h2>
-      <p class="lead">The attention analysis motivates pairing historical captions with recent frames at inference. The probes also show that the model leaves some information in raw visual history unused. Duo Supervision uses the two views separately to teach a single student to extract that evidence while preserving current details.</p>
+      <p class="lead">The attention analysis suggests using captions for history so the reader can focus on recent visual details. The probes show that the model underuses evidence in raw historical frames. StreamDuo addresses both findings through complementary on-policy self-distillation.</p>
       <figure>
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
         <figcaption><b>Overview of StreamDuo.</b> Independent clip captions form the historical memory for online answering. During training, the History and Realtime views of a frozen teacher guide a student that sees raw historical and recent frames together.</figcaption>
@@ -129,7 +129,7 @@
         </article>
         <article>
           <h3>Duo Supervision during training</h3>
-          <p>The student sees raw historical and recent frames together. The frozen History teacher reads only historical captions. The frozen Realtime teacher sees only recent frames. For the same question, the student learns to match the answer distributions of one or both teachers selected offline.</p>
+          <p>The student sees raw past and recent frames together. The History teacher sees only captions and the Realtime teacher sees only recent frames. For the same question, the student learns from the first-token distributions of one or both teachers selected offline.</p>
         </article>
       </div>
     </section>
@@ -181,7 +181,7 @@
             <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-d.png"><img src="assets/Fig2-d.png" width="719" height="455" loading="lazy" alt="Three answer checks determine which teacher provides supervision"></a>
           </div>
         </div>
-        <figcaption><b>Evidence-based routing.</b> We check the verifier’s answers against the reference using captions alone, recent frames alone and both together, in that order. A 1 marks a correct answer. We keep examples where the combined input and at least one individual view succeed. The successful individual views determine which teachers supervise the student.</figcaption>
+        <figcaption><b>Evidence-based routing.</b> An offline verifier, Qwen3-VL-235B, answers each question with captions alone, recent frames alone and both together, in that order. A 1 marks a correct answer. We keep a question if the combined view and at least one individual view succeed. The successful individual views select the teachers. Reference answers never enter the teacher prompts or the distillation loss.</figcaption>
       </figure>
       <dl class="route-grid">
         <div class="history"><dt>History</dt><dd><strong>9,813</strong><code>101</code></dd></div>
