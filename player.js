@@ -70,10 +70,21 @@ function makePlayer(root, label, stampId) {
     button.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="'+
       (play ? "M5 2L18 10 5 18Z" : "M4 3H8V17H4ZM12 3H16V17H12Z")+'"/></svg>';
   }
+  function applyPendingSeek() {
+    if (pending === null || !video.readyState) return;
+    const ranges = video.seekable;
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= pending && pending <= ranges.end(i)) {
+        video.currentTime = pending;
+        pending = null;
+        return;
+      }
+    }
+  }
   function seek(t) {
     video.pause();
-    if (video.readyState) video.currentTime = t;
-    else pending = t;
+    pending = t;
+    applyPendingSeek();
     draw(t);
   }
   function load(name, times, render, initial=0, duration) {
@@ -84,7 +95,7 @@ function makePlayer(root, label, stampId) {
     video.setAttribute("aria-label",label + (sound.hidden ? " · silent replay" : " · replay with sound"));
     paint = render;
     end = times ? times.length-1 : duration;
-    pending = initial;
+    pending = initial || null;
     range.max = end;
     range.step = times ? 1 : .01;
     warning.hidden = true;
@@ -93,12 +104,13 @@ function makePlayer(root, label, stampId) {
     draw(initial);
     toggleIcon();
   }
-  video.addEventListener("loadedmetadata", () => {
-    if (pending !== null) video.currentTime = pending;
-    pending = null;
-  });
+  // A clip switch can leave the new timeline unseekable until more data arrives.
+  for (const event of ["loadedmetadata", "progress", "loadeddata", "canplay", "canplaythrough"]) {
+    video.addEventListener(event, applyPendingSeek);
+  }
   video.addEventListener("error", () => {warning.hidden = false;});
   video.addEventListener("timeupdate", () => {
+    applyPendingSeek();
     if (pending === null) draw(video.currentTime);
   });
   video.addEventListener("ended", () => {draw(end);toggleIcon();});
@@ -130,7 +142,7 @@ function makePlayer(root, label, stampId) {
 (() => {
   const movie = {
     name:"pilot", title:"The Secret Life of Walter Mitty", youtube:"xab5GLFZCKQ&t=254s",
-    clue:16.6, format:"33 s · 25 fps · sound", recent:29.8, end:33,
+    clue:16.6, recent:29.8, end:33,
     clips:[
       [5.32, "A man in a grey jacket and light blue shirt is inside a helicopter, …"],
       [13.84, "… a fishing boat visible below in rough seas."],
@@ -143,7 +155,6 @@ function makePlayer(root, label, stampId) {
       "label": "Curry · 2022 NBA Finals",
       "title": "Game 6 · CCTV Sports",
       "url": "https://sports.cctv.com/2022/06/17/VIDEjRpxlglq9HJMi3DeR6E7220617.shtml",
-      "format": "25 s · 25 fps · sound",
       "recent": 22,
       "end": 25,
       "clue": 6,
@@ -165,24 +176,16 @@ function makePlayer(root, label, stampId) {
               "… a Golden State Warriors player is seen gesturing while standing near the sideline as the game clock ticks down."
           ]
       ],
-      "original": [
-          "A basketball player in a blue and yellow jersey is seen bending over, then raising his arms and smiling, while another player in a similar jersey is visible in front of him, with a scoreboard showing GS 103, BOS 90, and 4.2 seconds remaining in the 4th quarter.",
-          "In the NBA Finals Game 6, a Golden State Warriors player wearing jersey number 35 is seen crouching on the court while another player in a blue jersey with \"THOMPSON\" and number 11 stands nearby, and a third player in a blue jersey with number 3 is also visible.",
-          "In the fourth quarter of an NBA Finals game, a Golden State Warriors player wearing jersey number 30 is seen bending over with his head down while a referee gestures nearby on the court.",
-          "In the fourth quarter of an NBA Finals game, with 3.2 seconds remaining and the score at 103-90, a Golden State Warriors player is seen gesturing while standing near the sideline as the game clock ticks down."
-      ],
       "intro": "As the final seconds tick away, Stephen Curry sits on the court. Watch who walks past him before the broadcast cuts to the Warriors’ celebration.",
       "question": "What name was printed above number 11 on the blue jersey near the seated player, and what are the players in blue doing now?",
       "answer": "The name \"THOMPSON\" was printed above number 11 on the blue jersey, and the players in blue are celebrating their victory by huddling together and being surrounded by reporters and cameras.",
-      "recentAnswer": "The name \"JAMES\" was printed above number 11, and the players in blue are celebrating their championship victory.",
-      "note": "At 6 s, THOMPSON is visible above 11. The second caption retains this detail but misreads the seated player’s number as 35. The final four frames show the celebration."
+      "recentAnswer": "The name \"JAMES\" was printed above number 11, and the players in blue are celebrating their championship victory."
   }, {
     ...movie, label:"The Secret Life of Walter Mitty",
     intro:"Watch the scene move from the cockpit to the sea. Each caption appears once the model has seen the last sample in its clip.",
     question:"What was the helicopter pilot wearing on his ears?",
     recentAnswer:"Based on the provided images, it is not possible to determine what the helicopter pilot was wearing on his ears.",
-    answer:"Based on the recent observations, the helicopter pilot was wearing white headphones.",
-    note:"Caption excerpts and first sentences of recorded answers. The third caption records the white headphones."
+    answer:"Based on the recent observations, the helicopter pilot was wearing white headphones."
   }];
   const get = id => document.getElementById(id);
   const player = makePlayer(get("movie-player"),"Demo");
@@ -194,26 +197,17 @@ function makePlayer(root, label, stampId) {
     get("opening").textContent = item.intro;
     get("movie-source").textContent = item.title+" ↗";
     get("movie-source").href = item.url || "https://www.youtube.com/watch?v="+item.youtube;
-    get("movie-format").textContent = item.format;
+    get("movie-format").textContent = "Qwen3-VL-8B · training-free";
     get("audio-source").hidden = item.name!=="pilot";
     get("watch-clue").textContent="Replay the clue at "+format(item.clue)+" ↻";
     get("watch-clue").onclick=()=>{
       player.seek(item.clue);
       player.play();
     };
-    const details=get("raw-memory");
-    details.open=false;
-    details.hidden=!item.original;
-    details.querySelector("ol").replaceChildren(...(item.original || []).map(text=>{
-      const li=document.createElement("li");
-      li.textContent=text;
-      return li;
-    }));
     get("query-time").textContent = "Question at "+format(item.end);
     get("query").textContent = item.question;
     get("without").textContent = item.recentAnswer;
     get("with").textContent = item.answer;
-    get("playback-note").textContent = "Training-free StreamDuo · Qwen3-VL-8B reader. "+item.note;
     const lines = item.clips.map(([when],index)=>{
       const btn = document.createElement("button");
       btn.type="button";

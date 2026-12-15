@@ -14,9 +14,9 @@
   <meta property="og:image" content="https://polyu-vclab.github.io/StreamDuo-page/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=resources11">
+  <link rel="stylesheet" href="style.css?v=resources12">
   <script defer src="results.js"></script>
-  <script defer src="player.js?v=sound9"></script>
+  <script defer src="player.js?v=replay11"></script>
   <script defer src="demo.js?v=paper7"></script>
   <script defer src="trace.js?v=arial6"></script>
 </head>
@@ -117,7 +117,7 @@
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Harmonizing past and present</h2>
-      <p class="lead">Historical captions preserve past events while keeping attention focused on recent frames. Yet the probe results show that models still struggle to extract historical evidence from raw video. StreamDuo uses the two complementary inputs both for answering questions and for teaching a single reader to use that evidence.</p>
+      <p class="lead">The attention analysis motivates pairing historical captions with recent frames at inference. The probes also show that the model leaves some information in raw visual history unused. Duo Supervision uses the two views separately to teach a single student to extract that evidence while preserving current details.</p>
       <figure>
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
         <figcaption><b>Overview of StreamDuo.</b> Independent clip captions form the historical memory for online answering. During training, the History and Realtime views of a frozen teacher guide a student that sees raw historical and recent frames together.</figcaption>
@@ -125,11 +125,11 @@
       <div class="method-grid">
         <article>
           <h3>Caption memory at inference</h3>
-          <p>A frozen model captions each historical clip independently, without seeing the question or earlier captions. This keeps errors in one caption from propagating to the next and lets the reader reuse the captions across questions. At query time, the reader combines them with the four latest frames.</p>
+          <p>The writer describes each historical clip independently, without seeing the question or previous captions. The reader answers the question using these captions in chronological order and the four most recent frames.</p>
         </article>
         <article>
           <h3>Duo Supervision during training</h3>
-          <p>The History teacher reads captions alone to recall earlier events. The Realtime teacher sees only recent frames to focus on current details. Evidence-based routing selects one or both views for each question. The student learns to match their answer distributions through on-policy self-distillation.</p>
+          <p>The student sees raw historical and recent frames together. The frozen History teacher reads only historical captions. The frozen Realtime teacher sees only recent frames. For the same question, the student learns to match the answer distributions of one or both teachers selected offline.</p>
         </article>
       </div>
     </section>
@@ -161,8 +161,6 @@
             <div><h3>Recent frames only</h3><p id="without"></p></div>
             <div><h3>Caption memory + recent frames</h3><p id="with"></p></div>
           </div>
-          <p class="note" id="playback-note"></p>
-          <details id="raw-memory" hidden><summary>Inspect the four original model captions</summary><ol></ol></details>
         </div>
       </div>
       <noscript>Enable JavaScript to play the recorded examples.</noscript>
@@ -171,7 +169,7 @@
     <section id="data">
       <p class="eyebrow">Training data</p>
       <h2>StreamDuo 56K</h2>
-      <p class="lead">We apply evidence-based routing to public video question-answering datasets and retain 56,081 verified examples. The distribution below shows how often each teacher view provides supervision across question types.</p>
+      <p class="lead">StreamDuo 56K contains 56,081 training questions. Two questions about color can require different evidence. An earlier caption records the yellow liquid in a jar, while recent frames reveal the purple decoration on a straw in another video.</p>
       <figure class="data-figure">
         <div class="data-panels">
           <div>
