@@ -19,6 +19,15 @@
   <script defer src="player.js?v=replay20"></script>
   <script defer src="demo.js?v=paper13"></script>
   <script defer src="trace.js?v=trace10"></script>
+  <style>
+    .actions .publication {background:#fff;color:#751832;border-color:white}
+    .actions .publication:hover {background:#fff6f2}
+    @media(min-width:69rem){#resources.actions {grid-template-columns:repeat(3,minmax(0,1fr));max-width:31rem}}
+    #citation {background:#faf8f6;border-top:1px solid var(--line)}
+    #citation p {margin:.8rem 0 1.25rem}
+    #citation pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#fff;border:1px solid var(--line);border-left:3px solid var(--maroon);padding:clamp(.8rem,3vw,1.5rem);font-size:.88rem;line-height:1.65}
+    #citation a {color:var(--maroon);font-weight:650}
+  </style>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -47,11 +56,14 @@
           </h1>
           <p class="subtitle">StreamDuo uses <strong>caption memory</strong> to recall past events and <strong>recent frames</strong> to see what is happening now. For <strong>self-improvement</strong>, two frozen copies of the same model teach a single student, each using one of these views.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
+            <a class="publication" href="https://arxiv.org/abs/2612.26075">Paper ↗</a>
+            <a href="https://arxiv.org/pdf/2612.26075">PDF ↗</a>
             <a href="https://github.com/PolyU-VCLab/StreamDuo"><img src="assets/github.svg" alt="">Code</a>
             <a href="https://huggingface.co/datasets/VCLab-PolyU/StreamDuo-56K"><img src="assets/huggingface.svg" alt="">56K Data</a>
             <a href="https://huggingface.co/VCLab-PolyU/StreamDuo-4B"><img src="assets/huggingface.svg" alt="">4B Model</a>
             <a href="https://huggingface.co/VCLab-PolyU/StreamDuo-8B"><img src="assets/huggingface.svg" alt="">8B Model</a>
           </div>
+          <a href="#citation" style="display:inline-block;margin-top:.85rem;color:var(--gold);font-size:.86rem;font-weight:650">Cite StreamDuo ↓</a>
         </div>
         <div class="comparison">
           <div class="score-heading">
@@ -295,6 +307,19 @@
       <p class="note">The logit margin is the correct option’s score minus its strongest competitor’s at the final layer. These four examples show that the reader relies on caption content before distillation. They do not measure how often predictions reverse or the effect of training.</p>
     </section>
 
+    <section id="citation" aria-labelledby="cite-heading">
+      <h2 id="cite-heading">Cite StreamDuo</h2>
+      <p>Junwei Chen, Jinrui Zhang, Zhiyuan Qi and Lei Zhang · <a href="https://arxiv.org/abs/2612.26075">arXiv:2612.26075</a> · <a href="https://arxiv.org/bibtex/2612.26075">BibTeX</a></p>
+      <pre><code>@misc{chen2026harmonizingpastpresentstreaming,
+  title={Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
+  author={Junwei Chen and Jinrui Zhang and Zhiyuan Qi and Lei Zhang},
+  year={2026},
+  eprint={2612.26075},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.26075},
+}</code></pre>
+    </section>
   </main>
   <dialog id="viewer" aria-label="Enlarged paper figure">
     <form method="dialog"><button aria-label="Close figure">Close ×</button></form>
